@@ -8,24 +8,44 @@
   box-sizing: border-box;
 }
 
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
 body {
   font-family: 'Inter', sans-serif;
-  background-color: #F8F9FA;
-  color: #4A4A4A;
-  line-height: 1.6;
+  background-color: #F4F5F0;
+  color: #39433C;
+  line-height: 1.55;
+  min-width: 320px;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid #8B1E3F;
+  outline-offset: 2px;
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-unal-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-unal-primary-light transition-colors focus:outline-none focus:ring-2 focus:ring-unal-primary focus:ring-offset-2;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-unal-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-unal-primary-light focus:outline-none focus:ring-2 focus:ring-unal-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
   }
   
   .btn-secondary {
-    @apply bg-unal-secondary text-white px-4 py-2 rounded-lg font-medium hover:bg-unal-secondary-light transition-colors focus:outline-none focus:ring-2 focus:ring-unal-secondary focus:ring-offset-2;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-unal-secondary transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-unal-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
   }
   
   .btn-accent {
-    @apply text-white px-4 py-2 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
     background-color: #3F6537;
   }
   .btn-accent:hover {
@@ -36,11 +56,11 @@ body {
   }
   
   .btn-outline {
-    @apply border-2 border-unal-primary text-unal-primary px-4 py-2 rounded-lg font-medium hover:bg-unal-primary hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-unal-primary focus:ring-offset-2;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-unal-primary px-4 py-2 text-sm font-semibold text-unal-primary transition-colors hover:bg-unal-primary hover:text-white focus:outline-none focus:ring-2 focus:ring-unal-primary focus:ring-offset-2;
   }
   
   .input-field {
-    @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-unal-primary focus:border-transparent transition-all;
+    @apply min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm text-unal-secondary transition-colors placeholder:text-gray-500 focus:border-unal-primary focus:outline-none focus:ring-2 focus:ring-unal-primary/20;
   }
   .input-field::placeholder {
     color: #6B7280;
@@ -51,7 +71,7 @@ body {
   }
   
   .card {
-    @apply bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden;
+    @apply overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm;
   }
   
   .table-container {
@@ -74,6 +94,91 @@ body {
     @apply bg-gray-50;
   }
   
+  .sidebar-brand-caption {
+    @apply text-[10px] font-medium uppercase tracking-[0.14em] text-unal-secondary-light;
+  }
+
+  .nav-group-label {
+    @apply px-3 pb-2 pt-5 text-[10px] font-semibold uppercase tracking-[0.14em] text-unal-secondary-light;
+  }
+
+  .nav-item {
+    @apply flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-unal-secondary transition-colors hover:bg-gray-50 hover:text-unal-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-unal-primary;
+  }
+
+  .nav-item-active {
+    @apply bg-unal-primary/10 text-unal-primary hover:bg-unal-primary/10;
+  }
+
+  .header-kicker {
+    @apply text-[10px] font-semibold uppercase tracking-[0.15em] text-unal-secondary-light;
+  }
+
+  .header-title {
+    @apply truncate text-sm font-semibold text-unal-secondary sm:text-base;
+  }
+
+  .header-subtitle {
+    @apply hidden text-xs text-unal-secondary-light md:inline;
+  }
+
+  .page-eyebrow {
+    @apply mb-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-unal-primary;
+  }
+
+  .page-transition {
+    min-width: 0;
+  }
+
+  .login-page {
+    background-color: #F4F5F0;
+  }
+
+  .login-aside {
+    @apply hidden flex-col justify-between gap-12 p-8 text-white md:flex lg:p-10;
+    background-color: #303B33;
+  }
+
+  .login-brand-kicker {
+    @apply text-[9px] font-medium uppercase tracking-[0.12em] text-white/75;
+  }
+
+  .login-brand-name {
+    @apply mt-1 text-xl font-semibold tracking-[0.08em] text-white;
+  }
+
+  .login-overline {
+    @apply mb-3 text-[10px] font-semibold uppercase tracking-[0.15em] text-white/70;
+  }
+
+  .login-panel-title {
+    @apply max-w-xs text-3xl font-semibold leading-tight tracking-tight text-white;
+  }
+
+  .login-panel-copy {
+    @apply mt-4 max-w-xs text-sm leading-6 text-white/75;
+  }
+
+  .login-module-list {
+    @apply mt-8 flex flex-wrap gap-2;
+  }
+
+  .login-module-list li {
+    @apply rounded-full border border-white/20 px-3 py-1.5 text-xs font-medium text-white/90;
+  }
+
+  .login-aside-footer {
+    @apply text-[10px] font-medium uppercase tracking-[0.14em] text-white/70;
+  }
+
+  .login-form-panel {
+    @apply min-w-0 bg-white p-6 sm:p-8 lg:p-10;
+  }
+
+  .login-back-link {
+    @apply inline-flex min-h-10 items-center gap-2 rounded-md text-sm font-medium text-unal-secondary transition-colors hover:text-unal-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-unal-primary;
+  }
+
   .badge {
     @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
   }
@@ -144,6 +249,18 @@ body {
 /* Superficies (cards, sidebar, header, modales): gris granate oscuro. */
 .dark .bg-white {
   background-color: #20161B;
+}
+
+.dark .nav-item-active {
+  background-color: rgb(232 160 176 / 12%);
+  color: #E8A0B0;
+}
+
+.dark .header-subtitle,
+.dark .header-kicker,
+.dark .sidebar-brand-caption,
+.dark .nav-group-label {
+  color: #C9B8BE;
 }
 
 /* Superficies secundarias y hover con el mismo tinte cálido. */
@@ -252,4 +369,15 @@ body {
 
 .dark .recharts-cartesian-axis-tick text {
   fill: #C9B8BE;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

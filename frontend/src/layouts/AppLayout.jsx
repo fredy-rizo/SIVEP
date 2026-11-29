@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from '../components/Sidebar';
 import { Header } from '../components/Header';
+import { PageTransition } from '../components/PageTransition';
 
 export function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -10,19 +11,25 @@ export function AppLayout() {
   return (
     <div className="min-h-screen bg-unal-background">
       <Sidebar open={sidebarOpen} onClose={closeSidebar} />
-      <Header onMenuClick={() => setSidebarOpen(true)} />
-      
-      <div className="lg:ml-64 pt-16 min-h-screen">
-        <main className="p-4 lg:p-6 max-w-[100vw]">
-          <Outlet />
+      <Header
+        onMenuClick={() => setSidebarOpen(true)}
+        sidebarOpen={sidebarOpen}
+      />
+
+      <div className="min-h-screen pt-16 lg:ml-64">
+        <main id="main-content" className="mx-auto max-w-[1520px] p-4 sm:p-5 lg:p-8">
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
         </main>
       </div>
 
       {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+        <button
+          type="button"
+          className="fixed inset-0 z-40 bg-black/45 lg:hidden"
           onClick={closeSidebar}
-          aria-hidden="true"
+          aria-label="Cerrar menú de navegación"
         />
       )}
     </div>

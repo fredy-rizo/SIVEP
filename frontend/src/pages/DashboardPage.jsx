@@ -1,14 +1,5 @@
 import { useState, useEffect } from 'react';
-import { 
-  ShoppingCart, 
-  Package, 
-  AlertTriangle, 
-  Users, 
-  TrendingUp, 
-  TrendingDown,
-  DollarSign,
-  Box
-} from 'lucide-react';
+import { ShoppingCart, Package, AlertTriangle, DollarSign } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell
@@ -117,11 +108,10 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-unal-secondary">Dashboard</h1>
-          <p className="text-unal-secondary-light">Resumen general de la Granja El Cairo</p>
-        </div>
+      <div>
+        <p className="page-eyebrow">GRANJA EL CAIRO · UNAL SEDE ORINOQUÍA</p>
+        <h1 className="text-2xl font-bold tracking-tight text-unal-secondary">Resumen operativo</h1>
+        <p className="text-sm text-unal-secondary-light">Actividad de ventas e inventario</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -131,8 +121,14 @@ export function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="card p-6">
-          <h2 className="text-lg font-semibold text-unal-secondary mb-4">Ventas diarias (últimos 30 días)</h2>
+        <div className="card p-5 sm:p-6">
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold text-unal-secondary">Ventas por día</h2>
+              <p className="mt-1 text-xs text-unal-secondary-light">Mes en curso</p>
+            </div>
+            <span className="badge badge-gray">COP</span>
+          </div>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={salesChartData.slice().reverse()}>
@@ -156,8 +152,11 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="card p-6">
-          <h2 className="text-lg font-semibold text-unal-secondary mb-4">Productos por categoría</h2>
+        <div className="card p-5 sm:p-6">
+          <div className="mb-4">
+            <h2 className="text-base font-semibold text-unal-secondary">Distribución del inventario</h2>
+            <p className="mt-1 text-xs text-unal-secondary-light">Valor agrupado por categoría</p>
+          </div>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>

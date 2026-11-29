@@ -52,6 +52,7 @@ valor agregado) con aislamiento **multi-tenant** por organización.
 - React Router DOM v6 para enrutado
 - Axios para peticiones HTTP
 - Recharts para gráficos
+- Anime.js para transiciones de interfaz accesibles
 - Lucide React para iconos
 
 ---
@@ -62,8 +63,8 @@ valor agregado) con aislamiento **multi-tenant** por organización.
 | ---------- | ----------- | --------- |
 | Primario   | Granate     | `#8B1E3F` |
 | Acento     | Verde oliva | `#5B8C4E` |
-| Secundario | Gris oscuro | `#4A4A4A` |
-| Fondo      | Gris claro  | `#F8F9FA` |
+| Secundario | Grafito verdoso | `#39433C` |
+| Fondo      | Marfil suave    | `#F4F5F0` |
 
 Tipografía: **Inter**.
 
@@ -504,11 +505,13 @@ pnpm run lint      # Linter (ESLint)
 
 ## UI/UX
 
-- Diseño minimalista, limpio y profesional.
-- Responsive (mobile-first), con sidebar colapsible en móvil.
-- Modales para formularios y confirmaciones; toasts para notificaciones.
-- Tablas con paginación, ordenamiento y filtros; badges de estado.
-- Alertas visuales para stock bajo y bloqueo de funciones según el plan.
+- Interfaz de trabajo para una granja universitaria: prima la lectura de existencias, ventas y tareas operativas sobre la decoración.
+- Identidad cromática UNAL conservada: granate `#8B1E3F` para navegación y acciones principales; verde oliva `#5B8C4E` para producción y estados favorables; grafito `#39433C` y marfil `#F4F5F0` para estructura y superficies.
+- Jerarquía compacta: navegación lateral agrupada por resumen, operación diaria, seguimiento y administración; encabezado con módulo y sede; títulos de página directos y datos con unidades y contexto temporal.
+- Superficies claras y discretas, bordes finos y controles consistentes; los estados de inventario y pago se expresan con etiquetas de texto y color, no solo con color.
+- Diseño responsive mobile-first: navegación lateral colapsable, controles táctiles cómodos y tablas con desplazamiento horizontal cuando el ancho lo requiere.
+- Anime.js se reserva para entradas breves de contenido al cambiar de módulo; no anima datos de forma repetitiva y respeta `prefers-reduced-motion`.
+- Modales para formularios y confirmaciones; toasts para notificaciones. Se conservan filtros, ordenamiento, paginación y flujos de negocio.
 - Moneda en formato COP (`$1.234.567`) y fechas en `DD/MM/YYYY`.
 - Todos los textos en español.
 

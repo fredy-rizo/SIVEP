@@ -7,112 +7,133 @@ import {
   ShoppingCart,
   Package,
   Users,
-  FileText,
   BarChart3,
   Settings,
   LogOut,
-  AlertTriangle,
   ClipboardList,
   PlusCircle,
   X,
   CreditCard,
   Crown,
   BadgeDollarSign,
-  Banknote
+  Banknote,
 } from 'lucide-react';
 
-const navigation = [
-  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'Ventas', href: '/ventas', icon: ShoppingCart },
-  { name: 'Nueva Venta', href: '/ventas/nueva', icon: PlusCircle },
-  { name: 'Efectivo', href: '/efectivo', icon: Banknote },
-  { name: 'Productos', href: '/productos', icon: Package },
-  { name: 'Clientes', href: '/clientes', icon: Users },
-  { name: 'Inventario', href: '/inventario', icon: ClipboardList },
-  { name: 'Reportes', href: '/reportes', icon: BarChart3 },
-  { name: 'Mi plan', href: '/mi-plan', icon: CreditCard },
+const navigationGroups = [
+  {
+    label: 'Resumen',
+    items: [{ name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard }],
+  },
+  {
+    label: 'Operación diaria',
+    items: [
+      { name: 'Ventas', href: '/ventas', icon: ShoppingCart },
+      { name: 'Nueva venta', href: '/ventas/nueva', icon: PlusCircle },
+      { name: 'Efectivo', href: '/efectivo', icon: Banknote },
+      { name: 'Inventario', href: '/inventario', icon: ClipboardList },
+      { name: 'Productos', href: '/productos', icon: Package },
+      { name: 'Clientes', href: '/clientes', icon: Users },
+    ],
+  },
+  {
+    label: 'Seguimiento',
+    items: [
+      { name: 'Reportes', href: '/reportes', icon: BarChart3 },
+      { name: 'Mi plan', href: '/mi-plan', icon: CreditCard },
+    ],
+  },
 ];
 
 const superAdminNavigation = [
   { name: 'Usuarios', href: '/usuarios', icon: Settings },
-  { name: 'Monetización', href: '/admin/monetizacion', icon: BadgeDollarSign }
+  { name: 'Monetización', href: '/admin/monetizacion', icon: BadgeDollarSign },
 ];
 
 export function Sidebar({ open = false, onClose }) {
   const { user, logout, isSuperAdmin } = useAuth();
   const { planName } = usePlan();
-
-  const items = [...navigation];
-  if (isSuperAdmin) {
-    items.push(...superAdminNavigation);
-  }
+  const groups = isSuperAdmin
+    ? [...navigationGroups, { label: 'Administración', items: superAdminNavigation }]
+    : navigationGroups;
+  const initials = user?.full_name
+    ?.split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((name) => name[0])
+    .join('')
+    .toUpperCase() || 'S';
 
   return (
-    <aside className={`
-      fixed inset-y-0 left-0 z-50 w-64 max-w-[85vw] bg-white border-r border-gray-200
-      flex flex-col transition-transform duration-300
-      ${open ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0
-    `}>
-      <div className="flex items-center justify-between h-16 px-4 border-b border-gray-200">
+    <aside
+      id="sivep-main-navigation"
+      className={`fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] flex-col border-r border-gray-200 bg-white transition-transform duration-300 ${
+        open ? 'translate-x-0' : '-translate-x-full'
+      } lg:translate-x-0`}
+    >
+      <div className="flex h-16 items-center justify-between border-b border-gray-200 px-4">
         <div className="flex items-center gap-3">
-          <LogoShield className="w-10 h-10" />
-          <span className="font-bold text-unal-primary text-lg">SIVEP</span>
+          <LogoShield className="size-10 shrink-0" />
+          <div className="flex flex-col leading-tight">
+            <span className="text-lg font-bold tracking-tight text-unal-primary">SIVEP</span>
+            <span className="sidebar-brand-caption">Gestión agropecuaria</span>
+          </div>
         </div>
         <button
+          type="button"
           onClick={onClose}
-          className="lg:hidden p-2 rounded-lg hover:bg-gray-100 text-unal-secondary"
+          className="rounded-lg p-2 text-unal-secondary transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-unal-primary lg:hidden"
           aria-label="Cerrar menú"
         >
-          <X className="w-5 h-5" strokeWidth={2.5} />
+          <X className="size-5" strokeWidth={2} />
         </button>
       </div>
 
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        {items.map((item) => {
-          return (
-            <NavLink
-              key={item.name}
-              to={item.href}
-              onClick={onClose}
-              className={({ isActive: active }) => `
-                flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors
-                ${active
-                  ? 'bg-unal-primary text-white'
-                  : 'text-unal-secondary hover:bg-gray-100 hover:text-unal-primary'
-                }
-              `}
-            >
-              <item.icon className="w-5 h-5 flex-shrink-0" strokeWidth={2.5} />
-              {item.name}
-            </NavLink>
-          );
-        })}
+      <nav aria-label="Navegación principal" className="flex-1 overflow-y-auto px-3 pb-4">
+        {groups.map((group) => (
+          <section key={group.label} aria-label={group.label}>
+            <h2 className="nav-group-label">{group.label}</h2>
+            <div className="flex flex-col gap-1">
+              {group.items.map((item) => (
+                <NavLink
+                  key={item.name}
+                  to={item.href}
+                  onClick={onClose}
+                  className={({ isActive }) => `nav-item ${isActive ? 'nav-item-active' : ''}`}
+                >
+                  <item.icon className="size-[18px] shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <span>{item.name}</span>
+                </NavLink>
+              ))}
+            </div>
+          </section>
+        ))}
       </nav>
 
-      <div className="p-4 border-t border-gray-200">
+      <div className="border-t border-gray-200 p-3">
         {planName && (
-          <div className="px-3 pb-3">
+          <div className="px-2 pb-3">
             <span className="badge badge-info gap-1">
-              <Crown className="w-3 h-3" /> Plan {planName}
+              <Crown className="size-3" aria-hidden="true" /> Plan {planName}
             </span>
           </div>
         )}
-        <div className="flex items-center gap-3 px-3 py-2 mb-3">
-          <div className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
-            <span className="text-sm font-medium text-unal-secondary">
-              {user?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase()}
-            </span>
+        <div className="mb-2 flex items-center gap-3 rounded-lg px-2 py-2">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gray-100">
+            <span className="text-xs font-semibold text-unal-secondary">{initials}</span>
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-unal-secondary truncate">{user?.full_name}</p>
-            <p className="text-xs text-unal-secondary-light capitalize">{user?.role?.replace('_', ' ')}</p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-unal-secondary">{user?.full_name}</p>
+            <p className="truncate text-xs capitalize text-unal-secondary-light">
+              {user?.role?.replace('_', ' ')}
+            </p>
           </div>
         </div>
         <button
+          type="button"
           onClick={logout}
-          className="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-unal-secondary hover:bg-gray-100 rounded-lg transition-colors"
+          className="flex min-h-10 w-full items-center gap-3 rounded-lg px-2 text-sm font-medium text-unal-secondary transition-colors hover:bg-gray-50 hover:text-unal-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-unal-primary"
         >
-          <LogOut className="w-5 h-5" strokeWidth={2.5} />
+          <LogOut className="size-[18px]" strokeWidth={2} aria-hidden="true" />
           Cerrar sesión
         </button>
       </div>

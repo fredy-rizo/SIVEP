@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Input } from "../components/FormComponents";
 import { LogoShield } from "../components/LogoShield";
-import { Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -47,38 +47,48 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-unal-background flex items-center justify-center py-12 px-4">
-      <div className="max-w-md w-full card p-6 sm:p-8">
-        <div className="text-center mb-8">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 text-unal-secondary hover:text-unal-primary mb-6"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M10 19l-7-7m0 0l7-7m-7 7h18"
-              />
-            </svg>
+    <main className="login-page flex min-h-screen items-center justify-center p-4 sm:p-8">
+      <div className="login-panel grid w-full max-w-5xl overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm md:grid-cols-[0.9fr_1fr]">
+        <aside className="login-aside">
+          <div className="flex items-center gap-3">
+            <LogoShield className="size-12 shrink-0" />
+            <div>
+              <p className="login-brand-kicker">UNIVERSIDAD NACIONAL DE COLOMBIA</p>
+              <p className="login-brand-name">SIVEP</p>
+            </div>
+          </div>
+
+          <div>
+            <p className="login-overline">GESTIÓN AGROPECUARIA</p>
+            <h2 className="login-panel-title">Inventario, ventas y producción</h2>
+            <p className="login-panel-copy">
+              Gestión interna de los procesos diarios de la Granja El Cairo.
+            </p>
+            <ul className="login-module-list" aria-label="Áreas del sistema">
+              <li>Inventario</li>
+              <li>Ventas</li>
+              <li>Producción</li>
+            </ul>
+          </div>
+
+          <p className="login-aside-footer">GRANJA EL CAIRO · SEDE ORINOQUÍA</p>
+        </aside>
+
+        <section className="login-form-panel" aria-labelledby="login-title">
+          <Link to="/" className="login-back-link">
+            <ArrowLeft className="size-4" aria-hidden="true" />
             Volver al inicio
           </Link>
-          <div className="mx-auto mb-4 w-fit">
-            <LogoShield className="w-14 h-14" />
+
+          <div className="mb-8 mt-8">
+            <p className="page-eyebrow">ACCESO INTERNO</p>
+            <h1 id="login-title" className="text-2xl font-bold tracking-tight text-unal-secondary">
+              Iniciar sesión
+            </h1>
+            <p className="mt-2 text-sm text-unal-secondary-light">
+              Ingrese sus credenciales para continuar.
+            </p>
           </div>
-          <h1 className="text-2xl font-bold text-unal-secondary">
-            Iniciar sesión
-          </h1>
-          <p className="text-unal-secondary-light mt-2">
-            SIVEP - Granja El Cairo
-          </p>
-        </div>
 
         <form onSubmit={handleSubmit} className="space-y-6" noValidate>
           <Input
@@ -115,7 +125,7 @@ export function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-[38px] text-unal-secondary-light hover:text-unal-secondary"
+              className="absolute right-3 top-[38px] rounded p-1 text-unal-secondary-light transition-colors hover:text-unal-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-unal-primary"
               aria-label={
                 showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
               }
@@ -169,7 +179,8 @@ export function LoginPage() {
             <p>Super Admin: <span className="font-mono">superadmin@sivep.unal.edu.co</span> / <span className="font-mono">Sivep2026*Admin</span></p>
           </div>
         </div> */}
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

@@ -4,6 +4,7 @@ dist/
 # Variables de entorno con secretos: jamás subir a git
 .env
 .env.local
+.env.production
 # Logs y temporales
 *.log
 uploads/comprobantes/*

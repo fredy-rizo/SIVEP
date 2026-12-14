@@ -162,6 +162,13 @@ export function LoginPage() {
           </button>
         </form>
 
+        <p className="mt-6 text-center text-xs text-unal-secondary-light">
+          Desarrollado por el equipo SIVEP · UNAL Sede Orinoquía ·{' '}
+          <Link to="/acerca-de" className="hover:text-unal-primary underline">
+            Acerca de
+          </Link>
+        </p>
+
         {/* Datos de credenciales para superadmin  */}
         {/* <div className="mt-6 p-4 bg-gray-50 rounded-lg text-sm">
           <p className="font-medium text-unal-secondary mb-2">Credenciales de prueba:</p>

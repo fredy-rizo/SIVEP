@@ -8,7 +8,7 @@ export function TermsPage() {
         <p>
           Este sitio es la tienda en línea de la <strong>Granja El Cairo</strong>, de la{' '}
           <strong>Universidad Nacional de Colombia – Sede Orinoquía</strong> (Arauca, Colombia).
-          Contacto: <strong>granjaelcairo@unal.edu.co</strong>. Al usar el formulario de compra
+          Contacto: <strong>graelcairo_ori@unal.edu.co</strong>. Al usar el formulario de compra
           usted acepta estos términos, elaborados conforme a la <strong>Ley 1480 de 2011</strong>{' '}
           (Estatuto del Consumidor).
         </p>

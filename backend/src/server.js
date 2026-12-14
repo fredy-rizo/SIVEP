@@ -1,3 +1,6 @@
+// SIVEP — Sistema de Inventario, Ventas y Producción
+// Granja El Cairo · Universidad Nacional de Colombia, Sede Orinoquía
+// Equipo: Gherald Duarte, Wilmer Guerrero, Fredy Guerrero, Gabriela Hernández y Stephany Obando.
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import jwt from "@fastify/jwt";
@@ -24,9 +27,12 @@ import cookiesRoutes from "./routes/cookiesRoutes.js";
 import billingRoutes from "./routes/billingRoutes.js";
 import adminBillingRoutes from "./routes/adminBillingRoutes.js";
 import filesRoutes from "./routes/filesRoutes.js";
+import notificationsRoutes from "./routes/notificationsRoutes.js";
 import { startSubscriptionLifecycle } from "./services/subscriptionLifecycle.js";
 import { startPendingOrdersLifecycle } from "./services/pendingOrdersLifecycle.js";
 import { registerStockHub, getRealtimeStats } from "./realtime/stockHub.js";
+import { ensureNotificationsTable } from "./database/notificationsSchema.js";
+import { startNotificationWorker } from "./services/notifications.js";
 
 dotenv.config();
 
@@ -138,6 +144,7 @@ async function start() {
     fastify.register(billingRoutes, { prefix: "/api/billing" });
     fastify.register(adminBillingRoutes, { prefix: "/api/admin" });
     fastify.register(filesRoutes, { prefix: "/api/files" });
+    fastify.register(notificationsRoutes, { prefix: "/api/notifications" });
 
     // Salud del servicio + estado del canal en tiempo real. Útil para saber si
     // hay clientes conectados sin abrir una consola de base de datos.
@@ -195,8 +202,16 @@ async function start() {
       return reply.code(500).send({ error: "Error interno del servidor" });
     });
 
+    // La tabla de notificaciones se crea sola si falta: así el sistema arranca
+    // aunque no se haya corrido `db:migrate` después de actualizar el código.
+    await ensureNotificationsTable(pool);
+
     const port = process.env.PORT || 3000;
     await fastify.listen({ port, host: "0.0.0.0" });
+
+    // Envío de correos pendientes (compradores y personal). Corre aparte para
+    // que un SMTP lento o caído nunca bloquee una compra.
+    startNotificationWorker();
 
     // Ciclo de vida de suscripciones: expira/cancela las vencidas. Se ejecuta
     // una vez al arrancar y luego periódicamente (no bloquea el servidor).

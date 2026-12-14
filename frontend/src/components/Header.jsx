@@ -1,5 +1,6 @@
 import { Menu, Sun, Moon } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { NotificationsBell } from './NotificationsBell';
 
 export function Header({ onMenuClick }) {
   const [dark, setDark] = useState(() => {
@@ -33,6 +34,7 @@ export function Header({ onMenuClick }) {
       </div>
 
       <div className="flex items-center gap-2">
+        <NotificationsBell />
         <button
           onClick={() => setDark(prev => !prev)}
           className="p-2 rounded-lg hover:bg-gray-100 text-unal-secondary transition-colors"

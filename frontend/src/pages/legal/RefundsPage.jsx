@@ -8,7 +8,7 @@ export function RefundsPage() {
           Si recibe un producto en mal estado o distinto al facturado, lo reponemos o le
           devolvemos su dinero, conforme a la <strong>Ley 1480 de 2011</strong> (Estatuto
           del Consumidor). Para iniciar cualquier solicitud escriba a{' '}
-          <strong>granjaelcairo@unal.edu.co</strong> indicando su número de factura o código
+          <strong>graelcairo_ori@unal.edu.co</strong> indicando su número de factura o código
           de reclamo.
         </p>
       </LegalSection>

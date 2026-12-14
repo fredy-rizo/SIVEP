@@ -579,7 +579,7 @@ export async function ensureDefaultOrganization(connection) {
     const [res] = await connection.query(
       `INSERT INTO organizations (name, city, contact_email, is_active)
        VALUES (?, ?, ?, TRUE)`,
-      [DEFAULT_NAME, "Arauca", "granjaelcairo@unal.edu.co"],
+      [DEFAULT_NAME, "Arauca", "graelcairo_ori@unal.edu.co"],
     );
     organizationId = res.insertId;
   }

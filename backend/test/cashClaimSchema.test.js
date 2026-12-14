@@ -33,6 +33,24 @@ test("cashClaimSchema exige el código de caja", async () => {
   assert.ok(error);
 });
 
+test("cashClaimSchema exige el correo electrónico", async () => {
+  for (const email of [undefined, "", "   "]) {
+    const { error } = await cashClaimSchema.validate({
+      ...validClaim,
+      email,
+    });
+    assert.ok(error, `email ${JSON.stringify(email)} debería ser inválido`);
+  }
+});
+
+test("cashClaimSchema rechaza un correo con formato inválido", async () => {
+  const { error } = await cashClaimSchema.validate({
+    ...validClaim,
+    email: "no-es-un-correo",
+  });
+  assert.ok(error);
+});
+
 test("cashClaimSchema exige al menos un producto", async () => {
   const { error } = await cashClaimSchema.validate({
     ...validClaim,

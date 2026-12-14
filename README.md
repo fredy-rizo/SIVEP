@@ -9,6 +9,24 @@ Incluye inventario, ventas, clientes, reportes, analítica avanzada y un módulo
 **monetización SaaS** (planes, suscripciones, licencias on-premise y servicios de
 valor agregado) con aislamiento **multi-tenant** por organización.
 
+## Autores
+
+Proyecto desarrollado por el equipo **SIVEP** de la Universidad Nacional de Colombia,
+Sede Orinoquía:
+
+- Gherald Duarte
+- Wilmer Guerrero
+- Fredy Guerrero
+- Gabriela Hernández
+- Stephany Obando
+
+El historial de commits del repositorio registra a **Fredy Rizo** como autor del
+desarrollo y de la arquitectura del software.
+
+Repositorio: <https://github.com/fredy-rizo/SIVEP>
+
+Ver también [`AUTHORS.md`](AUTHORS.md).
+
 ---
 
 ## Tabla de contenido
@@ -218,6 +236,9 @@ SIVEP/
 - **Usuarios (`/usuarios`)**: solo `super_admin`, CRUD de administradores.
 - **Monetización (`/admin/monetizacion`)**: solo `super_admin`, panel de organizaciones,
   suscripciones, pagos, licencias, servicios y planes.
+- **Notificaciones (campana del encabezado)**: avisos internos en tiempo casi real
+  (consulta cada 25 s) para compras en línea, ventas directas y solicitudes de
+  efectivo. Se pueden marcar como leídas y llevan al módulo correspondiente.
 
 ---
 
@@ -317,6 +338,69 @@ Documentación detallada de ambos módulos: [`docs/README_ANALITICA.md`](docs/RE
   (multipart: datos, ítems y foto/PDF del recibo). No descuenta stock.
 - `GET /api/public/cash-claims/:code?document=...` — consulta el estado de una
   solicitud; exige el documento del comprador.
+
+---
+
+## Notificaciones
+
+SIVEP avisa por dos canales según el destinatario:
+
+| Destinatario | Canal | Cuándo |
+|---|---|---|
+| Comprador | Correo | Compra en línea registrada, solicitud de efectivo recibida, aprobada o rechazada |
+| Personal | Campana en el panel | Todas las compras, solicitudes y revisiones |
+| Personal | Correo | Compra en línea, venta directa y nueva solicitud de efectivo pendiente |
+
+Las notificaciones se guardan primero en la tabla `notifications` (bandeja de
+salida) dentro de la transacción del negocio. El envío por SMTP ocurre después
+del commit, en un worker cada 30 segundos. Si el correo falla, se reintenta hasta
+5 veces y **la compra nunca se ve afectada**. Si no hay SMTP configurado, la
+campana interna sigue funcionando y los correos quedan como `omitido`.
+
+La campana del panel reproduce un **sonido suave** cuando el contador de no
+leídas aumenta. Se puede silenciar con el ícono de volumen dentro del panel; la
+preferencia queda guardada en el navegador.
+
+### Configurar el correo (cualquier SMTP)
+
+No hace falta un proveedor especial: sirve cualquier cuenta de correo que puedas
+abrir, porque el envío se autentica con esa cuenta. Ejemplos:
+
+- **Gmail:** `smtp.gmail.com`, puerto `465` o `587`.
+- **Outlook / Hotmail:** `smtp.office365.com`, puerto `587`.
+- **SMTP institucional de la UNAL:** el que entregue la Universidad.
+
+> Gmail y Outlook no aceptan la contraseña normal cuando la cuenta tiene
+> verificación en dos pasos. Hay que generar una **contraseña de aplicación** en
+> la configuración de seguridad de la cuenta.
+
+En `backend/.env`:
+
+```env
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=tu-correo@gmail.com
+SMTP_PASS=tu-contraseña-de-aplicacion
+# Opcional: si se omite, se usa SMTP_USER como remitente.
+SMTP_FROM=
+# Opcional: las respuestas del comprador llegan aquí.
+SMTP_REPLY_TO=siveptech@gmail.com
+# Copia oculta de los correos a compradores.
+CUSTOMER_NOTIFICATION_BCC=siveptech@gmail.com
+# Correo de contacto que aparece en los mensajes.
+NOTIFICATION_CONTACT_EMAIL=siveptech@gmail.com
+STAFF_NOTIFICATION_EMAILS=
+PUBLIC_APP_URL=http://localhost:5173
+```
+
+El correo saldrá desde la cuenta configurada. Si más adelante la UNAL entrega
+credenciales del correo institucional, solo se cambian estas variables y no hay
+que tocar el código.
+
+`STAFF_NOTIFICATION_EMAILS` es opcional: recibe una copia de los avisos en
+correos adicionales, separados por coma. Los usuarios activos de la organización
+ya reciben sus propios avisos.
 
 ---
 
@@ -445,6 +529,19 @@ CLOUDINARY_API_SECRET=
 # TTL (ms) de la caché del catálogo público. Se invalida en cada cambio de
 # stock; este valor es solo la red de seguridad.
 PUBLIC_PRODUCTS_CACHE_MS=15000
+# Notificaciones por correo (opcional). Sin estas variables la campana interna
+# funciona igual, pero los correos no se envían.
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=
+SMTP_PASS=
+SMTP_FROM=
+SMTP_REPLY_TO=siveptech@gmail.com
+CUSTOMER_NOTIFICATION_BCC=siveptech@gmail.com
+NOTIFICATION_CONTACT_EMAIL=siveptech@gmail.com
+STAFF_NOTIFICATION_EMAILS=
+PUBLIC_APP_URL=http://localhost:5173
 ```
 
 Genera secretos largos y aleatorios, por ejemplo:
@@ -483,6 +580,9 @@ pnpm test                     # Pruebas unitarias (node:test)
 pnpm run lint                 # Linter (ESLint)
 pnpm run db:migrate           # Migraciones base
 pnpm run db:seed              # Seed inicial
+pnpm run db:seed-demo         # Historial ficticio de ventas (por defecto 6 meses)
+pnpm run db:seed-demo-activity # Compras en efectivo y notificaciones ficticias
+pnpm run db:seed-demo-clean-activity # Borra solo las compras/avisos demo
 pnpm run db:add-billing       # Tablas de monetización (idempotente)
 pnpm run db:add-multitenant   # Aislamiento multi-tenant (idempotente)
 pnpm run db:add-notes         # Notas de venta (idempotente)
@@ -491,6 +591,15 @@ pnpm run db:add-payments      # Columnas de pago/eCollect (idempotente)
 pnpm run db:add-ti            # Tipo de documento TI (idempotente)
 pnpm run db:add-external-sales # Ventas externas desde PDF (idempotente)
 pnpm run db:add-cash-claims    # Solicitudes de compra en efectivo (idempotente)
+pnpm run db:add-notifications  # Tabla de notificaciones/avisos (idempotente)
+```
+
+En producción, para aplicar solo la tabla de notificaciones sin correr todas las
+migraciones:
+
+```bash
+cd backend
+ENV_FILE=.env.production pnpm run db:add-notifications
 ```
 
 ### Frontend

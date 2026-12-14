@@ -12,6 +12,7 @@ import {
 import { applyStockMovement, InventoryError } from "../services/inventoryService.js";
 import { resolveSaleItem } from "../services/productVariants.js";
 import { publishCatalogUpdate } from "../services/catalogEvents.js";
+import { notifyDirectSale } from "../services/notifications.js";
 
 // ============================================================================
 // CONTROLADOR DE VENTAS — SIVEP
@@ -128,7 +129,7 @@ export async function createSale(request, reply) {
 
     // El cliente debe pertenecer a la misma organización (aislamiento).
     const [customerRows] = await connection.query(
-      "SELECT id FROM customers WHERE id = ? AND organization_id = ?",
+      "SELECT id, full_name, email FROM customers WHERE id = ? AND organization_id = ?",
       [customer_id, organizationId],
     );
     if (customerRows.length === 0) {
@@ -139,6 +140,7 @@ export async function createSale(request, reply) {
     }
 
     const invoice_number = generateInvoiceNumber();
+    const pickupCode = await generateUniquePickupCode(connection);
 
     let subtotal = 0;
     const saleItems = [];
@@ -187,7 +189,7 @@ export async function createSale(request, reply) {
         total,
         payment_type,
         payment_status,
-        await generateUniquePickupCode(connection),
+        pickupCode,
         created_by,
         notes || null,
       ],
@@ -243,6 +245,18 @@ export async function createSale(request, reply) {
     // Caché + WebSocket: se ejecuta después del commit para que ningún cliente
     // reciba un stock que luego se revierta.
     await publishCatalogUpdate(organizationId, stockChanges, { connection });
+
+    await notifyDirectSale(pool, organizationId, {
+      saleId,
+      invoiceNumber: invoice_number,
+      pickupCode,
+      total,
+      customer: {
+        full_name: customerRows[0]?.full_name,
+        email: customerRows[0]?.email,
+      },
+      items: saleItems,
+    });
 
     const [newSale] = await connection.query(
       `SELECT s.*, c.full_name as customer_name

@@ -14,6 +14,10 @@ import {
 } from "../services/inventoryService.js";
 import { publishCatalogUpdate } from "../services/catalogEvents.js";
 import {
+  notifyCashClaimCreated,
+  notifyCashClaimReviewed,
+} from "../services/notifications.js";
+import {
   resolveSaleItem,
   roundMoney,
   roundStock,
@@ -303,6 +307,19 @@ export async function createCashClaim(request, reply) {
     await connection.commit();
 
     // No se emite evento de stock: la solicitud todavía no descuenta inventario.
+    await notifyCashClaimCreated(pool, organizationId, {
+      claimId,
+      claimCode,
+      cashReceiptCode: value.cash_receipt_code,
+      fullName: value.full_name,
+      documentType: value.document_type,
+      documentNumber: value.document_number,
+      declaredTotal: roundMoney(value.declared_total),
+      computedTotal,
+      email: value.email,
+      items: claimItems,
+    });
+
     return reply.code(201).send({
       message:
         "Solicitud recibida. Un administrador validará tu recibo antes de descontar el inventario.",
@@ -790,6 +807,20 @@ export async function approveCashClaim(request, reply) {
     // Caché + WebSocket después del commit: el stock ya es definitivo.
     await publishCatalogUpdate(organizationId, stockChanges, { connection });
 
+    // Aviso al comprador (correo) y al personal (campana) ya con la venta creada.
+    await notifyCashClaimReviewed(
+      pool,
+      organizationId,
+      {
+        claimId: Number(id),
+        claimCode: claim.claim_code,
+        cashReceiptCode: claim.cash_receipt_code,
+        fullName: claim.full_name,
+        email: claim.email,
+      },
+      { approved: true, invoiceNumber },
+    );
+
     return reply.send({
       message:
         "Solicitud aprobada. La venta quedó registrada, el stock descontado y la entrega marcada como realizada.",
@@ -856,7 +887,8 @@ export async function rejectCashClaim(request, reply) {
     await connection.beginTransaction();
 
     const [claims] = await connection.query(
-      `SELECT id, status FROM cash_purchase_claims
+      `SELECT id, status, claim_code, cash_receipt_code, full_name, email
+       FROM cash_purchase_claims
        WHERE id = ? AND organization_id = ? FOR UPDATE`,
       [id, request.organizationId],
     );
@@ -880,6 +912,19 @@ export async function rejectCashClaim(request, reply) {
     );
 
     await connection.commit();
+
+    await notifyCashClaimReviewed(
+      pool,
+      request.organizationId,
+      {
+        claimId: Number(id),
+        claimCode: claims[0].claim_code,
+        cashReceiptCode: claims[0].cash_receipt_code,
+        fullName: claims[0].full_name,
+        email: claims[0].email,
+      },
+      { approved: false, reason: value.reason },
+    );
 
     return reply.send({
       message: "Solicitud rechazada. El comprador podrá consultar el motivo.",

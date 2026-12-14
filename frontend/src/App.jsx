@@ -17,6 +17,7 @@ import { UsersPage } from './pages/UsersPage';
 import { PlansPage } from './pages/PlansPage';
 import { MyPlanPage } from './pages/MyPlanPage';
 import { AdminBillingPage } from './pages/AdminBillingPage';
+import { AboutPage } from './pages/AboutPage';
 import { PrivacyPage } from './pages/legal/PrivacyPage';
 import { TermsPage } from './pages/legal/TermsPage';
 import { RefundsPage } from './pages/legal/RefundsPage';
@@ -62,6 +63,7 @@ function PrivateRoutes() {
           </ProtectedRoute>
         } />
       </Route>
+      <Route path="/acerca-de" element={<AboutPage />} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
@@ -75,6 +77,7 @@ function PublicRoutes() {
       <Route path="/formulario-compra" element={<PublicFormPage />} />
       <Route path="/formulario-compra/efectivo" element={<CashPurchasePage />} />
       <Route path="/planes" element={<PlansPage />} />
+      <Route path="/acerca-de" element={<AboutPage />} />
       <Route path="/pagar-pedido" element={<Navigate to="/formulario-compra" replace />} />
       <Route path="/login" element={
         <PublicRoute>

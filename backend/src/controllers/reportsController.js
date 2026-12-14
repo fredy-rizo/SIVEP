@@ -15,6 +15,32 @@ import {
   isMinimum,
   inventoryTotalCost,
 } from "../math/calculus.js";
+import { buildReportWorkbook, excelContentType } from "../utils/excelReport.js";
+
+// Datos de la organización (tenant) para encabezar los reportes exportados.
+async function getOrganization(organizationId) {
+  if (!organizationId) return {};
+  const [rows] = await pool.query(
+    `SELECT name, nit, city, contact_email, contact_phone
+     FROM organizations WHERE id = ? LIMIT 1`,
+    [organizationId],
+  );
+  return rows[0] || {};
+}
+
+function wantsExcel(request) {
+  return String(request.query.format || "").toLowerCase() === "xlsx";
+}
+
+function sendWorkbook(reply, buffer, filename) {
+  reply.header("Content-Type", excelContentType);
+  reply.header("Content-Disposition", `attachment; filename="${filename}"`);
+  reply.header("Content-Length", buffer.length);
+  return reply.send(buffer);
+}
+
+const hoy = () => new Date().toISOString().split("T")[0];
+
 
 export async function getSalesReport(request, reply) {
   const { error, value } = reportFiltersSchema.validate(request.query);
@@ -314,16 +340,55 @@ export async function exportSalesCSV(request, reply) {
     s.customer_document,
     s.payment_type,
     s.payment_status,
-    s.subtotal,
-    s.tax,
-    s.total,
+    Number(s.subtotal) || 0,
+    Number(s.tax) || 0,
+    Number(s.total) || 0,
     s.notes || "",
   ]);
 
-  const csv = [
+  if (wantsExcel(request)) {
+    const org = await getOrganization(request.organizationId);
+    const totalSubtotal = rows.reduce((acc, r) => acc + r[6], 0);
+    const totalTax = rows.reduce((acc, r) => acc + r[7], 0);
+    const totalRevenue = rows.reduce((acc, r) => acc + r[8], 0);
+    const buffer = await buildReportWorkbook({
+      sheetName: "Ventas",
+      title: "Reporte de ventas",
+      orgName: org.name || "Granja El Cairo",
+      orgNit: org.nit,
+      orgCity: org.city,
+      contactEmail: org.contact_email,
+      contactPhone: org.contact_phone,
+      startDate: start_date,
+      endDate: end_date,
+      columns: [
+        { header: "Factura", width: 16 },
+        { header: "Fecha", width: 17 },
+        { header: "Cliente", width: 28, type: "text" },
+        { header: "Documento", width: 16 },
+        { header: "Tipo pago", width: 14 },
+        { header: "Estado pago", width: 14 },
+        { header: "Subtotal", width: 14, type: "currency" },
+        { header: "IVA", width: 12, type: "currency" },
+        { header: "Total", width: 15, type: "currency" },
+        { header: "Notas", width: 34, type: "text" },
+      ],
+      rows,
+      totals: [
+        { label: "Subtotal", value: totalSubtotal, column: 7, type: "currency" },
+        { label: "IVA", value: totalTax, column: 8, type: "currency" },
+        { label: "Total general", value: totalRevenue, column: 9, type: "currency" },
+      ],
+      note: `Ventas registradas: ${rows.length}. Reporte generado automáticamente por SIVEP · Universidad Nacional de Colombia, Sede Orinoquía.`,
+    });
+    return sendWorkbook(reply, buffer, `reporte_ventas_${hoy()}.xlsx`);
+  }
+
+  // BOM UTF-8: Excel reconoce las tildes y la ñ aunque el archivo sea CSV.
+  const csv = `\uFEFF${[
     headers.join(","),
     ...rows.map((r) => r.map((v) => `"${v}"`).join(",")),
-  ].join("\n");
+  ].join("\n")}`;
 
   reply.header("Content-Type", "text/csv; charset=utf-8");
   reply.header(
@@ -360,17 +425,49 @@ export async function exportInventoryCSV(request, reply) {
     p.name,
     p.unit,
     p.category,
-    p.current_stock,
-    p.min_stock,
-    p.current_price,
-    p.stock_value,
+    Number(p.current_stock) || 0,
+    Number(p.min_stock) || 0,
+    Number(p.current_price) || 0,
+    Number(p.stock_value) || 0,
     p.stock_status,
   ]);
 
-  const csv = [
+  if (wantsExcel(request)) {
+    const org = await getOrganization(request.organizationId);
+    const totalValue = rows.reduce((acc, r) => acc + r[6], 0);
+    const lowStock = rows.filter((r) => r[7] === "BAJO").length;
+    const buffer = await buildReportWorkbook({
+      sheetName: "Inventario",
+      title: "Reporte de inventario",
+      orgName: org.name || "Granja El Cairo",
+      orgNit: org.nit,
+      orgCity: org.city,
+      contactEmail: org.contact_email,
+      contactPhone: org.contact_phone,
+      columns: [
+        { header: "Producto", width: 30, type: "text" },
+        { header: "Unidad", width: 12 },
+        { header: "Categoría", width: 18 },
+        { header: "Stock actual", width: 13, type: "number" },
+        { header: "Stock mínimo", width: 13, type: "number" },
+        { header: "Precio", width: 14, type: "currency" },
+        { header: "Valor stock", width: 16, type: "currency" },
+        { header: "Estado", width: 12 },
+      ],
+      rows,
+      totals: [
+        { label: "Valor total del inventario", value: totalValue, column: 7, type: "currency" },
+      ],
+      note: `Productos activos: ${rows.length}. Con stock bajo: ${lowStock}. Reporte generado automáticamente por SIVEP · Universidad Nacional de Colombia, Sede Orinoquía.`,
+    });
+    return sendWorkbook(reply, buffer, `reporte_inventario_${hoy()}.xlsx`);
+  }
+
+  // BOM UTF-8: Excel reconoce las tildes y la ñ aunque el archivo sea CSV.
+  const csv = `\uFEFF${[
     headers.join(","),
     ...rows.map((r) => r.map((v) => `"${v}"`).join(",")),
-  ].join("\n");
+  ].join("\n")}`;
 
   reply.header("Content-Type", "text/csv; charset=utf-8");
   reply.header(
@@ -417,10 +514,39 @@ export async function exportCustomersCSV(request, reply) {
     c.created_date,
   ]);
 
-  const csv = [
+  if (wantsExcel(request)) {
+    const org = await getOrganization(request.organizationId);
+    const buffer = await buildReportWorkbook({
+      sheetName: "Clientes",
+      title: "Reporte de clientes",
+      orgName: org.name || "Granja El Cairo",
+      orgNit: org.nit,
+      orgCity: org.city,
+      contactEmail: org.contact_email,
+      contactPhone: org.contact_phone,
+      columns: [
+        { header: "Tipo doc.", width: 11 },
+        { header: "Documento", width: 16 },
+        { header: "Nombre", width: 30, type: "text" },
+        { header: "Teléfono", width: 15 },
+        { header: "Email", width: 28, type: "text" },
+        { header: "Dirección", width: 30, type: "text" },
+        { header: "Origen", width: 14 },
+        { header: "Comprobante", width: 13 },
+        { header: "Fecha registro", width: 15 },
+      ],
+      rows,
+      totals: [],
+      note: `Total de clientes: ${rows.length}. Reporte generado automáticamente por SIVEP · Universidad Nacional de Colombia, Sede Orinoquía.`,
+    });
+    return sendWorkbook(reply, buffer, `reporte_clientes_${hoy()}.xlsx`);
+  }
+
+  // BOM UTF-8: Excel reconoce las tildes y la ñ aunque el archivo sea CSV.
+  const csv = `\uFEFF${[
     headers.join(","),
     ...rows.map((r) => r.map((v) => `"${v}"`).join(",")),
-  ].join("\n");
+  ].join("\n")}`;
 
   reply.header("Content-Type", "text/csv; charset=utf-8");
   reply.header(

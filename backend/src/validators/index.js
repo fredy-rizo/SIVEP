@@ -23,6 +23,7 @@ export const userCreateSchema = Joi.object({
 
 export const userUpdateSchema = Joi.object({
   email: Joi.string().email(),
+  password: Joi.string().min(6).max(100),
   full_name: Joi.string().min(2).max(255),
   role: Joi.string().valid("super_admin", "admin_granja"),
   granja_asignada: Joi.string().max(255).allow("", null),
@@ -182,7 +183,11 @@ export const cashClaimSchema = Joi.object({
     "any.required": "El nombre completo es obligatorio",
   }),
   phone: Joi.string().trim().max(50).allow("", null),
-  email: Joi.string().email().allow("", null),
+  email: Joi.string().trim().email().required().messages({
+    "string.empty": "El correo electrónico es obligatorio",
+    "string.email": "Escribe un correo electrónico válido",
+    "any.required": "El correo electrónico es obligatorio",
+  }),
   purchase_date: Joi.date().iso().max("now").required().messages({
     "date.base": "La fecha de compra no es válida",
     "date.max": "La fecha de compra no puede ser futura",

@@ -1,4 +1,23 @@
 User-agent: *
 Allow: /
 
+# Rutas privadas del panel: no deben indexarse
+Disallow: /login
+Disallow: /dashboard
+Disallow: /ventas
+Disallow: /efectivo
+Disallow: /productos
+Disallow: /clientes
+Disallow: /inventario
+Disallow: /reportes
+Disallow: /mi-plan
+Disallow: /usuarios
+Disallow: /admin/
+Disallow: /api/
+
+# Recursos que sí deben rastrearse
+Allow: /assets/
+Allow: /escudo-unal.png
+Allow: /peces-cachama.jpg
+
 Sitemap: https://sivep.vercel.app/sitemap.xml

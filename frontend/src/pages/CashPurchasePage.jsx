@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
   ArrowLeft,
@@ -11,86 +11,97 @@ import {
   Search,
   ShieldCheck,
   XCircle,
-} from 'lucide-react';
-import api from '../utils/api';
-import toast from '../utils/toast';
-import { FileInput, FormError, Input, Select, Textarea } from '../components/FormComponents';
-import { LogoShield } from '../components/LogoShield';
-import { LiveStockBadge } from '../components/LiveStockBadge';
-import { usePublicProducts } from '../hooks/usePublicProducts';
+} from "lucide-react";
+import api from "../utils/api";
+import toast from "../utils/toast";
+import {
+  FileInput,
+  FormError,
+  Input,
+  Select,
+  Textarea,
+} from "../components/FormComponents";
+import { LogoShield } from "../components/LogoShield";
+import { LiveStockBadge } from "../components/LiveStockBadge";
+import { usePublicProducts } from "../hooks/usePublicProducts";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const RECEIPT_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
+const RECEIPT_TYPES = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
 
 const DOCUMENT_TYPES = [
-  { value: 'CC', label: 'Cédula de ciudadanía' },
-  { value: 'CE', label: 'Cédula de extranjería' },
-  { value: 'TI', label: 'Tarjeta de identidad' },
-  { value: 'NIT', label: 'NIT' },
-  { value: 'PASSPORT', label: 'Pasaporte' },
+  { value: "CC", label: "Cédula de ciudadanía" },
+  { value: "CE", label: "Cédula de extranjería" },
+  { value: "TI", label: "Tarjeta de identidad" },
+  { value: "NIT", label: "NIT" },
+  { value: "PASSPORT", label: "Pasaporte" },
 ];
 
 const STATUS_META = {
   pendiente: {
-    label: 'Pendiente de validación',
-    className: 'badge-warning',
+    label: "Pendiente de validación",
+    className: "badge-warning",
     icon: Clock,
     description:
-      'Un administrador está revisando tu recibo. Todavía no se ha descontado inventario.',
+      "Un administrador está revisando tu recibo. Todavía no se ha descontado inventario.",
   },
   aprobada: {
-    label: 'Aprobada',
-    className: 'badge-success',
+    label: "Aprobada",
+    className: "badge-success",
     icon: CheckCircle,
     description:
-      'Tu compra fue validada y la entrega quedó registrada como realizada.',
+      "Tu compra fue validada y la entrega quedó registrada como realizada.",
   },
   rechazada: {
-    label: 'Rechazada',
-    className: 'badge-danger',
+    label: "Rechazada",
+    className: "badge-danger",
     icon: XCircle,
     description:
-      'La solicitud no pudo aprobarse. Revisa el motivo y contacta a la granja si necesitas ayuda.',
+      "La solicitud no pudo aprobarse. Revisa el motivo y contacta a la granja si necesitas ayuda.",
   },
 };
 
 function formatCurrency(value) {
-  return new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
+  return new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: "COP",
     maximumFractionDigits: 0,
   }).format(Number(value || 0));
 }
 
 function formatDateTime(value) {
-  if (!value) return '';
+  if (!value) return "";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString('es-CO', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("es-CO", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 }
 
 function formatDateOnly(value) {
-  if (!value) return '';
+  if (!value) return "";
   const date = new Date(`${String(value).slice(0, 10)}T12:00:00`);
   if (Number.isNaN(date.getTime())) return String(value);
-  return date.toLocaleDateString('es-CO', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
+  return date.toLocaleDateString("es-CO", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
   });
 }
 
 function todayISO() {
   const now = new Date();
   const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
 
@@ -101,23 +112,28 @@ function StatusBadge({ status }) {
 
 export function CashPurchasePage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'consulta' ? 'consulta' : 'nueva';
+  const initialTab =
+    searchParams.get("tab") === "consulta" ? "consulta" : "nueva";
   const [tab, setTab] = useState(initialTab);
 
-  const { products, loading: loadingProducts, error: productsError, status: stockStatus } =
-    usePublicProducts();
+  const {
+    products,
+    loading: loadingProducts,
+    error: productsError,
+    status: stockStatus,
+  } = usePublicProducts();
 
   // --- Formulario de solicitud -------------------------------------------------
   const [form, setForm] = useState({
-    cash_receipt_code: '',
-    document_type: 'CC',
-    document_number: '',
-    full_name: '',
-    phone: '',
-    email: '',
+    cash_receipt_code: "",
+    document_type: "CC",
+    document_number: "",
+    full_name: "",
+    phone: "",
+    email: "",
     purchase_date: todayISO(),
-    declared_total: '',
-    notes: '',
+    declared_total: "",
+    notes: "",
     accepts_policy: false,
   });
   const [declaredTouched, setDeclaredTouched] = useState(false);
@@ -129,9 +145,9 @@ export function CashPurchasePage() {
   const [result, setResult] = useState(null);
 
   // --- Consulta de estado ------------------------------------------------------
-  const [lookup, setLookup] = useState({ code: '', document: '' });
+  const [lookup, setLookup] = useState({ code: "", document: "" });
   const [lookupLoading, setLookupLoading] = useState(false);
-  const [lookupError, setLookupError] = useState('');
+  const [lookupError, setLookupError] = useState("");
   const [lookupResult, setLookupResult] = useState(null);
 
   const productVariants = (product) =>
@@ -203,33 +219,38 @@ export function CashPurchasePage() {
 
   const changeTab = (nextTab) => {
     setTab(nextTab);
-    setSearchParams(nextTab === 'consulta' ? { tab: 'consulta' } : {});
+    setSearchParams(nextTab === "consulta" ? { tab: "consulta" } : {});
   };
 
   const updateField = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
-    setErrors((prev) => ({ ...prev, [field]: '', general: '' }));
+    setErrors((prev) => ({ ...prev, [field]: "", general: "" }));
   };
 
   const setQuantity = (key, rawValue, max) => {
-    const normalized = String(rawValue ?? '').replace(',', '.');
-    const value = rawValue === '' ? '' : Math.max(0, Math.min(Number(normalized), max));
+    const normalized = String(rawValue ?? "").replace(",", ".");
+    const value =
+      rawValue === "" ? "" : Math.max(0, Math.min(Number(normalized), max));
     setQuantities((prev) => ({ ...prev, [key]: value }));
-    setErrors((prev) => ({ ...prev, items: '', general: '' }));
+    setErrors((prev) => ({ ...prev, items: "", general: "" }));
   };
 
   const handleVariantChange = (product, rawValue) => {
     const variants = productVariants(product);
     const currentIndex = selectedVariantIndex(product);
-    const previousKey = variantKey(product, variants[currentIndex], currentIndex);
-    setQuantities((prev) => ({ ...prev, [previousKey]: '' }));
+    const previousKey = variantKey(
+      product,
+      variants[currentIndex],
+      currentIndex,
+    );
+    setQuantities((prev) => ({ ...prev, [previousKey]: "" }));
     setSelectedVariants((prev) => ({ ...prev, [product.id]: rawValue }));
-    setErrors((prev) => ({ ...prev, items: '', general: '' }));
+    setErrors((prev) => ({ ...prev, items: "", general: "" }));
   };
 
   const variantStep = (variant) => {
-    const label = String(variant.unit_label || '').toLowerCase();
-    return label.includes('kg') || label.includes('kilo') ? '0.1' : '1';
+    const label = String(variant.unit_label || "").toLowerCase();
+    return label.includes("kg") || label.includes("kilo") ? "0.1" : "1";
   };
 
   const handleReceiptChange = (event) => {
@@ -243,7 +264,7 @@ export function CashPurchasePage() {
       setReceiptFile(null);
       setErrors((prev) => ({
         ...prev,
-        receipt_file: 'El recibo debe ser una imagen (JPG, PNG, WEBP) o un PDF',
+        receipt_file: "El recibo debe ser una imagen (JPG, PNG, WEBP) o un PDF",
       }));
       return;
     }
@@ -251,32 +272,39 @@ export function CashPurchasePage() {
       setReceiptFile(null);
       setErrors((prev) => ({
         ...prev,
-        receipt_file: 'El recibo no debe superar 10 MB',
+        receipt_file: "El recibo no debe superar 10 MB",
       }));
       return;
     }
 
     setReceiptFile(file);
-    setErrors((prev) => ({ ...prev, receipt_file: '' }));
+    setErrors((prev) => ({ ...prev, receipt_file: "" }));
   };
 
   const validate = () => {
     const newErrors = {};
 
     if (!form.cash_receipt_code.trim()) {
-      newErrors.cash_receipt_code = 'Escribe el código que aparece en tu recibo de caja';
+      newErrors.cash_receipt_code =
+        "Escribe el código que aparece en tu recibo de caja";
     }
     if (!form.document_number.trim()) {
-      newErrors.document_number = 'El número de documento es obligatorio';
+      newErrors.document_number = "El número de documento es obligatorio";
     }
     if (form.full_name.trim().length < 3) {
-      newErrors.full_name = 'Escribe tu nombre completo';
+      newErrors.full_name = "Escribe tu nombre completo";
+    }
+    const emailValue = form.email.trim();
+    if (!emailValue) {
+      newErrors.email = "El correo electrónico es obligatorio";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+      newErrors.email = "Escribe un correo electrónico válido";
     }
     if (!form.purchase_date) {
-      newErrors.purchase_date = 'Indica la fecha de compra';
+      newErrors.purchase_date = "Indica la fecha de compra";
     }
     if (selectedItems.length === 0) {
-      newErrors.items = 'Selecciona al menos un producto con su cantidad';
+      newErrors.items = "Selecciona al menos un producto con su cantidad";
     }
 
     for (const item of selectedItems) {
@@ -287,11 +315,12 @@ export function CashPurchasePage() {
     }
 
     if (!receiptFile) {
-      newErrors.receipt_file = 'Adjunta una foto o PDF legible del recibo de caja';
+      newErrors.receipt_file =
+        "Adjunta una foto o PDF legible del recibo de caja";
     }
     if (!form.accepts_policy) {
       newErrors.accepts_policy =
-        'Debe aceptar la política de privacidad para continuar';
+        "Debe aceptar la política de privacidad para continuar";
     }
 
     setErrors(newErrors);
@@ -305,18 +334,18 @@ export function CashPurchasePage() {
     setSubmitting(true);
     try {
       const formData = new FormData();
-      formData.append('cash_receipt_code', form.cash_receipt_code.trim());
-      formData.append('document_type', form.document_type);
-      formData.append('document_number', form.document_number.trim());
-      formData.append('full_name', form.full_name.trim());
-      if (form.phone.trim()) formData.append('phone', form.phone.trim());
-      if (form.email.trim()) formData.append('email', form.email.trim());
-      formData.append('purchase_date', form.purchase_date);
-      formData.append('declared_total', String(Number(declaredTotal || 0)));
-      if (form.notes.trim()) formData.append('notes', form.notes.trim());
-      formData.append('accepts_policy', 'true');
+      formData.append("cash_receipt_code", form.cash_receipt_code.trim());
+      formData.append("document_type", form.document_type);
+      formData.append("document_number", form.document_number.trim());
+      formData.append("full_name", form.full_name.trim());
+      if (form.phone.trim()) formData.append("phone", form.phone.trim());
+      formData.append("email", form.email.trim());
+      formData.append("purchase_date", form.purchase_date);
+      formData.append("declared_total", String(Number(declaredTotal || 0)));
+      if (form.notes.trim()) formData.append("notes", form.notes.trim());
+      formData.append("accepts_policy", "true");
       formData.append(
-        'items',
+        "items",
         JSON.stringify(
           selectedItems.map((item) => ({
             product_id: item.id,
@@ -325,21 +354,21 @@ export function CashPurchasePage() {
           })),
         ),
       );
-      formData.append('receipt_file', receiptFile);
+      formData.append("receipt_file", receiptFile);
 
-      const response = await api.post('/public/cash-claims', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+      const response = await api.post("/public/cash-claims", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
       });
 
       setResult(response.data);
       toast.success(
-        'Solicitud enviada',
-        'Guarda tu código para consultar el estado de la validación.',
+        "Solicitud enviada",
+        "Guarda tu código para consultar el estado de la validación.",
       );
     } catch (error) {
       const message =
-        error.response?.data?.error || 'No pudimos registrar la solicitud';
-      toast.error('No pudimos registrar la solicitud', message);
+        error.response?.data?.error || "No pudimos registrar la solicitud";
+      toast.error("No pudimos registrar la solicitud", message);
       setErrors((prev) => ({ ...prev, general: message }));
     } finally {
       setSubmitting(false);
@@ -348,11 +377,11 @@ export function CashPurchasePage() {
 
   const handleLookup = async (event) => {
     event.preventDefault();
-    setLookupError('');
+    setLookupError("");
     setLookupResult(null);
 
     if (!lookup.code.trim() || !lookup.document.trim()) {
-      setLookupError('Ingresa el código de solicitud y tu número de documento');
+      setLookupError("Ingresa el código de solicitud y tu número de documento");
       return;
     }
 
@@ -366,7 +395,7 @@ export function CashPurchasePage() {
     } catch (error) {
       setLookupError(
         error.response?.data?.error ||
-          'No pudimos consultar la solicitud en este momento',
+          "No pudimos consultar la solicitud en este momento",
       );
     } finally {
       setLookupLoading(false);
@@ -380,18 +409,18 @@ export function CashPurchasePage() {
     setQuantities({});
     setDeclaredTouched(false);
     setForm({
-      cash_receipt_code: '',
-      document_type: 'CC',
-      document_number: '',
-      full_name: '',
-      phone: '',
-      email: '',
+      cash_receipt_code: "",
+      document_type: "CC",
+      document_number: "",
+      full_name: "",
+      phone: "",
+      email: "",
       purchase_date: todayISO(),
-      declared_total: '',
-      notes: '',
+      declared_total: "",
+      notes: "",
       accepts_policy: false,
     });
-    changeTab('nueva');
+    changeTab("nueva");
   };
 
   // --- Resultado de la solicitud ----------------------------------------------
@@ -481,7 +510,7 @@ export function CashPurchasePage() {
               type="button"
               onClick={() => {
                 setResult(null);
-                changeTab('consulta');
+                changeTab("consulta");
               }}
               className="btn-primary inline-flex flex-1 items-center justify-center gap-2"
             >
@@ -536,13 +565,13 @@ export function CashPurchasePage() {
           <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
               type="button"
-              onClick={() => changeTab('nueva')}
+              onClick={() => changeTab("nueva")}
               className={`rounded-lg border-2 p-4 text-left transition-colors ${
-                tab === 'nueva'
-                  ? 'border-unal-primary bg-unal-primary/5'
-                  : 'border-gray-200 hover:border-unal-primary/50'
+                tab === "nueva"
+                  ? "border-unal-primary bg-unal-primary/5"
+                  : "border-gray-200 hover:border-unal-primary/50"
               }`}
-              aria-pressed={tab === 'nueva'}
+              aria-pressed={tab === "nueva"}
             >
               <span className="flex items-center gap-2 font-medium text-unal-secondary">
                 <Banknote className="h-5 w-5 text-unal-primary" />
@@ -554,13 +583,13 @@ export function CashPurchasePage() {
             </button>
             <button
               type="button"
-              onClick={() => changeTab('consulta')}
+              onClick={() => changeTab("consulta")}
               className={`rounded-lg border-2 p-4 text-left transition-colors ${
-                tab === 'consulta'
-                  ? 'border-unal-primary bg-unal-primary/5'
-                  : 'border-gray-200 hover:border-unal-primary/50'
+                tab === "consulta"
+                  ? "border-unal-primary bg-unal-primary/5"
+                  : "border-gray-200 hover:border-unal-primary/50"
               }`}
-              aria-pressed={tab === 'consulta'}
+              aria-pressed={tab === "consulta"}
             >
               <span className="flex items-center gap-2 font-medium text-unal-secondary">
                 <Search className="h-5 w-5 text-unal-primary" />
@@ -572,7 +601,7 @@ export function CashPurchasePage() {
             </button>
           </div>
 
-          {tab === 'consulta' ? (
+          {tab === "consulta" ? (
             <div className="space-y-6">
               <form onSubmit={handleLookup} className="space-y-4" noValidate>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -582,7 +611,10 @@ export function CashPurchasePage() {
                     type="text"
                     value={lookup.code}
                     onChange={(event) =>
-                      setLookup((prev) => ({ ...prev, code: event.target.value }))
+                      setLookup((prev) => ({
+                        ...prev,
+                        code: event.target.value,
+                      }))
                     }
                     placeholder="CE-XXXXXX"
                     autoComplete="off"
@@ -594,7 +626,10 @@ export function CashPurchasePage() {
                     type="text"
                     value={lookup.document}
                     onChange={(event) =>
-                      setLookup((prev) => ({ ...prev, document: event.target.value }))
+                      setLookup((prev) => ({
+                        ...prev,
+                        document: event.target.value,
+                      }))
                     }
                     placeholder="Documento del comprador"
                     autoComplete="off"
@@ -611,7 +646,7 @@ export function CashPurchasePage() {
                   className="btn-primary inline-flex w-full items-center justify-center gap-2 py-3 disabled:opacity-50 sm:w-auto"
                 >
                   <Search className="h-4 w-4" />
-                  {lookupLoading ? 'Consultando...' : 'Consultar solicitud'}
+                  {lookupLoading ? "Consultando..." : "Consultar solicitud"}
                 </button>
               </form>
 
@@ -630,10 +665,15 @@ export function CashPurchasePage() {
                   </div>
 
                   <p className="mt-3 text-sm text-unal-secondary-light">
-                    {(STATUS_META[lookupResult.status] || STATUS_META.pendiente).description}
+                    {
+                      (
+                        STATUS_META[lookupResult.status] ||
+                        STATUS_META.pendiente
+                      ).description
+                    }
                   </p>
 
-                  {lookupResult.status === 'rechazada' &&
+                  {lookupResult.status === "rechazada" &&
                     lookupResult.rejection_reason && (
                       <div className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">
                         <p className="font-medium">Motivo del rechazo</p>
@@ -641,7 +681,7 @@ export function CashPurchasePage() {
                       </div>
                     )}
 
-                  {lookupResult.status === 'aprobada' && lookupResult.sale && (
+                  {lookupResult.status === "aprobada" && lookupResult.sale && (
                     <div className="mt-4 rounded-lg border border-green-200 bg-green-50 p-4 text-center">
                       <p className="text-sm font-medium text-green-800">
                         Código de la compra
@@ -650,35 +690,43 @@ export function CashPurchasePage() {
                         {lookupResult.sale.pickup_code}
                       </p>
                       <p className="mt-1 text-sm text-green-800">
-                        Factura {lookupResult.sale.invoice_number} ·{' '}
-                        {lookupResult.sale.pickup_status === 'entregado'
-                          ? 'Entrega registrada'
-                          : 'Pendiente de entrega'}
+                        Factura {lookupResult.sale.invoice_number} ·{" "}
+                        {lookupResult.sale.pickup_status === "entregado"
+                          ? "Entrega registrada"
+                          : "Pendiente de entrega"}
                       </p>
                     </div>
                   )}
 
                   <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                     <div>
-                      <dt className="text-unal-secondary-light">Fecha de compra</dt>
+                      <dt className="text-unal-secondary-light">
+                        Fecha de compra
+                      </dt>
                       <dd className="font-medium text-unal-secondary">
                         {formatDateOnly(lookupResult.purchase_date)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-unal-secondary-light">Solicitud creada</dt>
+                      <dt className="text-unal-secondary-light">
+                        Solicitud creada
+                      </dt>
                       <dd className="font-medium text-unal-secondary">
                         {formatDateTime(lookupResult.created_at)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-unal-secondary-light">Total calculado</dt>
+                      <dt className="text-unal-secondary-light">
+                        Total calculado
+                      </dt>
                       <dd className="font-medium text-unal-secondary">
                         {formatCurrency(lookupResult.computed_total)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-unal-secondary-light">Valor declarado</dt>
+                      <dt className="text-unal-secondary-light">
+                        Valor declarado
+                      </dt>
                       <dd className="font-medium text-unal-secondary">
                         {formatCurrency(lookupResult.declared_total)}
                       </dd>
@@ -694,7 +742,7 @@ export function CashPurchasePage() {
                         <ul className="space-y-1 text-sm text-unal-secondary-light">
                           {lookupResult.items.map((item, index) => (
                             <li key={`${item.product_name}-${index}`}>
-                              {item.quantity} × {item.product_name} —{' '}
+                              {item.quantity} × {item.product_name} —{" "}
                               {formatCurrency(item.total)}
                             </li>
                           ))}
@@ -726,7 +774,7 @@ export function CashPurchasePage() {
                     type="text"
                     value={form.cash_receipt_code}
                     onChange={(event) =>
-                      updateField('cash_receipt_code', event.target.value)
+                      updateField("cash_receipt_code", event.target.value)
                     }
                     error={errors.cash_receipt_code}
                     placeholder="Código que aparece en el recibo"
@@ -739,7 +787,9 @@ export function CashPurchasePage() {
                     type="date"
                     max={todayISO()}
                     value={form.purchase_date}
-                    onChange={(event) => updateField('purchase_date', event.target.value)}
+                    onChange={(event) =>
+                      updateField("purchase_date", event.target.value)
+                    }
                     error={errors.purchase_date}
                     required
                   />
@@ -747,7 +797,9 @@ export function CashPurchasePage() {
                     label="Tipo de documento"
                     id="document_type"
                     value={form.document_type}
-                    onChange={(event) => updateField('document_type', event.target.value)}
+                    onChange={(event) =>
+                      updateField("document_type", event.target.value)
+                    }
                     options={DOCUMENT_TYPES}
                     placeholder="Seleccionar..."
                   />
@@ -757,7 +809,7 @@ export function CashPurchasePage() {
                     type="text"
                     value={form.document_number}
                     onChange={(event) =>
-                      updateField('document_number', event.target.value)
+                      updateField("document_number", event.target.value)
                     }
                     error={errors.document_number}
                     autoComplete="off"
@@ -768,7 +820,9 @@ export function CashPurchasePage() {
                     id="full_name"
                     type="text"
                     value={form.full_name}
-                    onChange={(event) => updateField('full_name', event.target.value)}
+                    onChange={(event) =>
+                      updateField("full_name", event.target.value)
+                    }
                     error={errors.full_name}
                     autoComplete="name"
                     required
@@ -778,7 +832,9 @@ export function CashPurchasePage() {
                     id="phone"
                     type="tel"
                     value={form.phone}
-                    onChange={(event) => updateField('phone', event.target.value)}
+                    onChange={(event) =>
+                      updateField("phone", event.target.value)
+                    }
                     autoComplete="tel"
                     placeholder="Opcional"
                   />
@@ -787,9 +843,12 @@ export function CashPurchasePage() {
                     id="email"
                     type="email"
                     value={form.email}
-                    onChange={(event) => updateField('email', event.target.value)}
+                    onChange={(event) =>
+                      updateField("email", event.target.value)
+                    }
                     autoComplete="email"
-                    placeholder="Opcional"
+                    error={errors.email}
+                    required
                   />
                   <Input
                     label="Valor pagado según el recibo"
@@ -797,10 +856,14 @@ export function CashPurchasePage() {
                     type="number"
                     min="0"
                     step="1"
-                    value={declaredTouched ? form.declared_total : computedTotal || ''}
+                    value={
+                      declaredTouched
+                        ? form.declared_total
+                        : computedTotal || ""
+                    }
                     onChange={(event) => {
                       setDeclaredTouched(true);
-                      updateField('declared_total', event.target.value);
+                      updateField("declared_total", event.target.value);
                     }}
                     placeholder="0"
                   />
@@ -816,7 +879,8 @@ export function CashPurchasePage() {
                   <div className="flex items-center gap-2">
                     {!loadingProducts && !productsError && (
                       <span className="text-xs text-unal-secondary-light">
-                        {products.length} producto{products.length === 1 ? '' : 's'}
+                        {products.length} producto
+                        {products.length === 1 ? "" : "s"}
                       </span>
                     )}
                     <LiveStockBadge status={stockStatus} />
@@ -833,7 +897,9 @@ export function CashPurchasePage() {
                       <div className="h-7 w-7 animate-spin rounded-full border-4 border-unal-primary border-t-transparent" />
                     </div>
                   ) : productsError ? (
-                    <p className="text-sm text-unal-secondary-light">{productsError}</p>
+                    <p className="text-sm text-unal-secondary-light">
+                      {productsError}
+                    </p>
                   ) : products.length === 0 ? (
                     <p className="text-sm text-unal-secondary-light">
                       No hay productos disponibles en este momento.
@@ -867,7 +933,10 @@ export function CashPurchasePage() {
                                 <select
                                   value={selectedKey}
                                   onChange={(event) =>
-                                    handleVariantChange(product, event.target.value)
+                                    handleVariantChange(
+                                      product,
+                                      event.target.value,
+                                    )
                                   }
                                   className="input-field mt-1 w-full max-w-xs text-sm"
                                   aria-label={`Presentación de ${product.name}`}
@@ -879,7 +948,8 @@ export function CashPurchasePage() {
                                         : `p${product.id}-${optionIndex}`;
                                     return (
                                       <option key={optionKey} value={optionKey}>
-                                        {option.name} — {formatCurrency(option.price)}
+                                        {option.name} —{" "}
+                                        {formatCurrency(option.price)}
                                       </option>
                                     );
                                   })}
@@ -890,9 +960,11 @@ export function CashPurchasePage() {
                                 </p>
                               )}
                               <p className="text-xs text-unal-secondary-light">
-                                {formatCurrency(variant.price)} /{' '}
-                                {variant.unit_label || product.unit} · Stock{' '}
-                                {Number(available).toLocaleString('es-CO', { maximumFractionDigits: 3 })}{' '}
+                                {formatCurrency(variant.price)} /{" "}
+                                {variant.unit_label || product.unit} · Stock{" "}
+                                {Number(available).toLocaleString("es-CO", {
+                                  maximumFractionDigits: 3,
+                                })}{" "}
                                 {product.unit}
                               </p>
                             </div>
@@ -909,7 +981,7 @@ export function CashPurchasePage() {
                                 min="0"
                                 max={maxQty}
                                 step={variantStep(variant)}
-                                value={quantities[key] ?? ''}
+                                value={quantities[key] ?? ""}
                                 onChange={(event) =>
                                   setQuantity(key, event.target.value, maxQty)
                                 }
@@ -947,7 +1019,7 @@ export function CashPurchasePage() {
                 {declaredTouched && Math.abs(difference) > 0.5 && (
                   <p className="mt-2 flex items-start gap-2 text-sm text-amber-800">
                     <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
-                    El valor declarado difiere del total calculado en{' '}
+                    El valor declarado difiere del total calculado en{" "}
                     {formatCurrency(Math.abs(difference))}. El administrador
                     revisará esa diferencia al validar el recibo.
                   </p>
@@ -967,7 +1039,8 @@ export function CashPurchasePage() {
                 {receiptFile && (
                   <p className="flex items-center gap-2 text-sm text-unal-secondary-light">
                     <FileText className="h-4 w-4 text-unal-primary" />
-                    {receiptFile.name} · {(receiptFile.size / 1024 / 1024).toFixed(2)} MB
+                    {receiptFile.name} ·{" "}
+                    {(receiptFile.size / 1024 / 1024).toFixed(2)} MB
                   </p>
                 )}
               </div>
@@ -976,7 +1049,7 @@ export function CashPurchasePage() {
                 label="Observaciones (opcional)"
                 id="notes"
                 value={form.notes}
-                onChange={(event) => updateField('notes', event.target.value)}
+                onChange={(event) => updateField("notes", event.target.value)}
                 rows={3}
                 maxLength={1000}
                 placeholder="Cualquier detalle que ayude a validar tu compra"
@@ -991,22 +1064,23 @@ export function CashPurchasePage() {
                     type="checkbox"
                     checked={form.accepts_policy}
                     onChange={(event) =>
-                      updateField('accepts_policy', event.target.checked)
+                      updateField("accepts_policy", event.target.checked)
                     }
                     className="mt-1 h-4 w-4 flex-shrink-0 rounded border-gray-300 text-unal-primary focus:ring-2 focus:ring-unal-primary"
                     aria-describedby={
-                      errors.accepts_policy ? 'accepts_policy-error' : undefined
+                      errors.accepts_policy ? "accepts_policy-error" : undefined
                     }
                   />
                   <span className="text-sm text-unal-secondary">
-                    Autorizo el tratamiento de mis datos personales conforme a la{' '}
+                    Autorizo el tratamiento de mis datos personales conforme a
+                    la{" "}
                     <Link
                       to="/privacidad"
                       className="font-medium text-unal-primary hover:underline"
                     >
                       Política de Privacidad
-                    </Link>{' '}
-                    y acepto los{' '}
+                    </Link>{" "}
+                    y acepto los{" "}
                     <Link
                       to="/terminos"
                       className="font-medium text-unal-primary hover:underline"
@@ -1032,7 +1106,9 @@ export function CashPurchasePage() {
                 disabled={submitting}
                 className="btn-primary w-full py-3 text-lg disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {submitting ? 'Enviando solicitud...' : 'Enviar solicitud de validación'}
+                {submitting
+                  ? "Enviando solicitud..."
+                  : "Enviar solicitud de validación"}
               </button>
             </form>
           )}

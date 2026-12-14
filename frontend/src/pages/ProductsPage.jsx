@@ -4,6 +4,9 @@ import {
   Search,
   Filter,
   Edit,
+  Power,
+  PowerOff,
+  Info,
   Trash2,
   AlertTriangle,
   Package,
@@ -34,10 +37,14 @@ export function ProductsPage() {
     search: "",
     category: "",
     low_stock: "",
+    is_active: "",
   });
+  const [stats, setStats] = useState({ active: 0, inactive: 0, lowStock: 0 });
   const [showFilters, setShowFilters] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [productToDeactivate, setProductToDeactivate] = useState(null);
+  const [togglingActive, setTogglingActive] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -53,12 +60,31 @@ export function ProductsPage() {
   });
   const [errors, setErrors] = useState({});
 
+  // Totales del catálogo para las tarjetas de resumen. Se consultan aparte de
+  // la tabla para que no dependan de los filtros ni de la página actual.
+  const fetchStats = async () => {
+    try {
+      const [activeRes, inactiveRes, lowStockRes] = await Promise.all([
+        api.get("/products?limit=1&is_active=true"),
+        api.get("/products?limit=1&is_active=false"),
+        api.get("/products?limit=1&low_stock=true"),
+      ]);
+      setStats({
+        active: activeRes.data.pagination.total,
+        inactive: inactiveRes.data.pagination.total,
+        lowStock: lowStockRes.data.pagination.total,
+      });
+    } catch {
+      // Las tarjetas son informativas: si fallan, la tabla sigue funcionando.
+    }
+  };
+
   const fetchData = async () => {
     setLoading(true);
     try {
       const [productsRes, categoriesRes] = await Promise.all([
         api.get(
-          `/products?page=${pagination.page}&limit=${pagination.limit}&search=${filters.search}&category=${filters.category}&low_stock=${filters.low_stock}`,
+          `/products?page=${pagination.page}&limit=${pagination.limit}&search=${filters.search}&category=${filters.category}&low_stock=${filters.low_stock}&is_active=${filters.is_active}`,
         ),
         api.get("/products/categories"),
       ]);
@@ -74,11 +100,18 @@ export function ProductsPage() {
     } finally {
       setLoading(false);
     }
+    fetchStats();
   };
 
   useEffect(() => {
     fetchData();
   }, [pagination.page, filters]);
+
+  // Atajo de las tarjetas de resumen: aplica un filtro y vuelve a la página 1.
+  const applyQuickFilter = (patch) => {
+    setFilters((prev) => ({ ...prev, ...patch }));
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  };
 
   const validate = () => {
     const newErrors = {};
@@ -154,7 +187,9 @@ export function ProductsPage() {
       setFormData({
         name: product.name,
         unit: product.unit,
-        current_price: product.current_price,
+        // El precio de venta real es el de la primera presentación; se usa ese
+        // para que el campo general y la presentación nunca se contradigan.
+        current_price: variants[0]?.price ?? product.current_price,
         current_stock: Number(product.current_stock),
         min_stock: Number(product.min_stock),
         category: product.category,
@@ -174,7 +209,10 @@ export function ProductsPage() {
       const variants = prev.variants.map((variant, i) =>
         i === index ? { ...variant, [field]: value } : variant,
       );
-      return { ...prev, variants };
+      // El precio general refleja siempre la primera presentación.
+      const current_price =
+        index === 0 && field === "price" ? value : prev.current_price;
+      return { ...prev, variants, current_price };
     });
   };
 
@@ -283,15 +321,34 @@ export function ProductsPage() {
     }
   };
 
-  const handleDelete = async (product) => {
-    if (!window.confirm(`¿Desactivar el producto "${product.name}"?`)) return;
+  const setProductActive = async (product, isActive) => {
     try {
-      await api.delete(`/products/${product.id}`);
-      toast.success("Producto desactivado");
+      await api.patch(`/products/${product.id}`, { is_active: isActive });
+      toast.success(isActive ? "Producto activado" : "Producto desactivado");
+      setProductToDeactivate(null);
       fetchData();
     } catch {
-      toast.error("Error", "No se pudo desactivar");
+      toast.error("Error", "No se pudo cambiar el estado del producto");
     }
+  };
+
+  // Activar es inmediato; desactivar pide confirmación en una tarjeta, porque
+  // el producto desaparece del inicio y del formulario de compra.
+  const handleToggleActive = async (product) => {
+    if (product.is_active) {
+      setProductToDeactivate(product);
+      return;
+    }
+    setTogglingActive(true);
+    await setProductActive(product, true);
+    setTogglingActive(false);
+  };
+
+  const confirmDeactivate = async () => {
+    if (!productToDeactivate) return;
+    setTogglingActive(true);
+    await setProductActive(productToDeactivate, false);
+    setTogglingActive(false);
   };
 
   const columns = [
@@ -374,9 +431,81 @@ export function ProductsPage() {
         </div>
       </div>
 
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <button
+          type="button"
+          onClick={() => applyQuickFilter({ is_active: "", low_stock: "" })}
+          className={`card p-4 text-left transition-colors hover:border-unal-primary ${
+            filters.is_active === "" ? "border-unal-primary" : ""
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <span className="p-2 rounded-lg bg-unal-primary/10 text-unal-primary">
+              <Package className="w-5 h-5" />
+            </span>
+            <div>
+              <p className="text-sm text-unal-secondary-light">
+                Productos activos
+              </p>
+              <p className="text-2xl font-bold text-unal-secondary">
+                {stats.active}
+              </p>
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            applyQuickFilter({ is_active: "false", low_stock: "" });
+            setShowFilters(true);
+          }}
+          className={`card p-4 text-left transition-colors hover:border-yellow-500 ${
+            filters.is_active === "false" ? "border-yellow-500" : ""
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <span className="p-2 rounded-lg bg-yellow-100 text-yellow-700">
+              <Power className="w-5 h-5" />
+            </span>
+            <div>
+              <p className="text-sm text-unal-secondary-light">
+                Productos desactivados
+              </p>
+              <p className="text-2xl font-bold text-unal-secondary">
+                {stats.inactive}
+              </p>
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            applyQuickFilter({ is_active: "", low_stock: "true" });
+            setShowFilters(true);
+          }}
+          className={`card p-4 text-left transition-colors hover:border-red-500 ${
+            filters.low_stock === "true" ? "border-red-500" : ""
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <span className="p-2 rounded-lg bg-red-100 text-red-600">
+              <AlertTriangle className="w-5 h-5" />
+            </span>
+            <div>
+              <p className="text-sm text-unal-secondary-light">Stock bajo</p>
+              <p className="text-2xl font-bold text-unal-secondary">
+                {stats.lowStock}
+              </p>
+            </div>
+          </div>
+        </button>
+      </div>
+
       {showFilters && (
         <div className="card p-4 animate-fade-in">
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
             <Input
               label="Buscar"
               placeholder="Nombre, descripción..."
@@ -410,10 +539,28 @@ export function ProductsPage() {
                 { value: "true", label: "Stock bajo" },
               ]}
             />
+            <Select
+              label="Estado"
+              value={filters.is_active}
+              onChange={(e) => {
+                setFilters((prev) => ({ ...prev, is_active: e.target.value }));
+                setPagination((prev) => ({ ...prev, page: 1 }));
+              }}
+              options={[
+                { value: "", label: "Todos" },
+                { value: "true", label: "Activos" },
+                { value: "false", label: "Desactivados" },
+              ]}
+            />
             <div className="flex items-end">
               <button
                 onClick={() => {
-                  setFilters({ search: "", category: "", low_stock: "" });
+                  setFilters({
+                    search: "",
+                    category: "",
+                    low_stock: "",
+                    is_active: "",
+                  });
                   setPagination((prev) => ({ ...prev, page: 1 }));
                 }}
                 className="btn-outline w-full"
@@ -457,15 +604,80 @@ export function ProductsPage() {
               <Edit className="w-4 h-4" />
             </button>
             <button
-              onClick={() => handleDelete(row)}
-              className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-              title="Desactivar"
+              onClick={() => handleToggleActive(row)}
+              className={`p-2 rounded-lg transition-colors ${
+                row.is_active
+                  ? "text-red-600 hover:bg-red-50"
+                  : "text-green-600 hover:bg-green-50"
+              }`}
+              title={row.is_active ? "Desactivar" : "Activar"}
             >
-              <Trash2 className="w-4 h-4" />
+              <Power className="w-4 h-4" />
             </button>
           </div>
         )}
       />
+
+      <Modal
+        isOpen={!!productToDeactivate}
+        onClose={() => {
+          if (!togglingActive) setProductToDeactivate(null);
+        }}
+        title="Desactivar producto"
+        size="sm"
+      >
+        {productToDeactivate && (
+          <div>
+            <div className="flex flex-col items-center text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 ring-8 ring-amber-50">
+                <PowerOff className="h-7 w-7 text-amber-600" />
+              </div>
+              <h3 className="mt-5 text-lg font-semibold text-unal-secondary">
+                ¿Desactivar{" "}
+                <span className="text-unal-primary">
+                  “{productToDeactivate.name}”
+                </span>
+                ?
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-unal-secondary-light">
+                Al aceptar, este producto{" "}
+                <strong className="text-unal-secondary">
+                  no se mostrará en el inicio
+                </strong>{" "}
+                ni en el formulario de compra.
+              </p>
+            </div>
+
+            <div className="mt-5 flex items-start gap-3 rounded-lg border border-unal-primary/15 bg-unal-primary/5 p-3 text-left">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-unal-primary" />
+              <p className="text-xs leading-relaxed text-unal-secondary-light">
+                No se borra nada: el producto conserva su historial y podrás
+                activarlo de nuevo cuando la granja vuelva a producirlo.
+              </p>
+            </div>
+
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setProductToDeactivate(null)}
+                disabled={togglingActive}
+                className="btn-secondary disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={confirmDeactivate}
+                disabled={togglingActive}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <PowerOff className="h-4 w-4" />
+                {togglingActive ? "Desactivando..." : "Sí, desactivar"}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       <Modal
         isOpen={modalOpen}
@@ -509,22 +721,38 @@ export function ProductsPage() {
               required
               placeholder="Ej: cubeta, kilogramo, unidad, litro"
             />
-            <Input
-              label="Precio actual (COP)"
-              id="current_price"
-              type="number"
-              step="0.01"
-              min="0"
-              value={formData.current_price}
-              onChange={(e) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  current_price: e.target.value,
-                }))
-              }
-              error={errors.current_price}
-              required
-            />
+            <div>
+              <Input
+                label="Precio actual (COP)"
+                id="current_price"
+                type="number"
+                step="0.01"
+                min="0"
+                value={formData.current_price}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setFormData((prev) => ({
+                    ...prev,
+                    current_price: value,
+                    // Si hay presentaciones, el precio general edita la primera.
+                    variants:
+                      prev.variants.length > 0
+                        ? prev.variants.map((variant, i) =>
+                            i === 0 ? { ...variant, price: value } : variant,
+                          )
+                        : prev.variants,
+                  }));
+                }}
+                error={errors.current_price}
+                required
+              />
+              {formData.variants.length > 0 && (
+                <p className="text-xs text-unal-secondary-light mt-1">
+                  Este precio corresponde a la primera presentación. Cada
+                  presentación tiene su propio precio abajo.
+                </p>
+              )}
+            </div>
             <Input
               label="Stock actual"
               id="current_stock"

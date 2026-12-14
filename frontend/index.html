@@ -2,14 +2,12 @@
 <html lang="es-CO">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/escudo-unal.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- SEO básico -->
     <title>SIVEP | Granja El Cairo - UNAL Sede Orinoquía</title>
     <meta
       name="description"
-      content="Granja El Cairo de la Universidad Nacional de Colombia Sede Orinoquía: compra huevos, gallinas ponedoras, peces, miel y porcinos frescos. SIVEP gestiona inventario, ventas y producción en Arauca."
+      content="Compra huevos, gallinas, peces, miel y porcinos frescos de la Granja El Cairo, UNAL Sede Orinoquía. SIVEP gestiona inventario, ventas y producción en Arauca."
     />
     <meta
       name="keywords"
@@ -17,19 +15,44 @@
     />
     <meta
       name="author"
-      content="Universidad Nacional de Colombia - Sede Orinoquía"
+      content="Equipo SIVEP - Universidad Nacional de Colombia, Sede Orinoquía"
     />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="googlebot" content="index, follow" />
+
+    <!-- Indexación en Google y otros buscadores -->
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
+    <meta
+      name="googlebot"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
+    <meta name="bingbot" content="index, follow" />
+    <meta name="application-name" content="SIVEP" />
+    <meta name="apple-mobile-web-app-title" content="SIVEP" />
     <meta name="theme-color" content="#8B1E3F" />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#5E1429"
+    />
+    <meta name="format-detection" content="telephone=no" />
+
     <link rel="canonical" href="https://sivep.vercel.app/" />
     <link rel="alternate" hreflang="es-CO" href="https://sivep.vercel.app/" />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://sivep.vercel.app/"
+    />
     <link
       rel="sitemap"
       type="application/xml"
       title="Sitemap"
-      href="/sitemap.xml"
+      href="https://sivep.vercel.app/sitemap.xml"
     />
+    <link rel="icon" type="image/png" href="/escudo-unal.png" />
+    <link rel="apple-touch-icon" href="/escudo-unal.png" />
 
     <!-- Datos geográficos -->
     <meta name="geo.region" content="CO-ARA" />
@@ -55,6 +78,13 @@
       content="https://sivep.vercel.app/peces-cachama.jpg"
     />
     <meta
+      property="og:image:secure_url"
+      content="https://sivep.vercel.app/peces-cachama.jpg"
+    />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="960" />
+    <meta
       property="og:image:alt"
       content="Granja El Cairo - UNAL Sede Orinoquía"
     />
@@ -72,6 +102,10 @@
     <meta
       name="twitter:image"
       content="https://sivep.vercel.app/peces-cachama.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Granja El Cairo - UNAL Sede Orinoquía"
     />
 
     <!-- Datos estructurados para buscadores -->
@@ -93,17 +127,29 @@
         "logo": "https://sivep.vercel.app/escudo-unal.png",
         "image": "https://sivep.vercel.app/peces-cachama.jpg",
         "description": "Granja universitaria de la Universidad Nacional de Colombia Sede Orinoquía. Produce y vende huevos, gallinas ponedoras, peces, miel y porcinos frescos en Arauca, Colombia. SIVEP es su sistema de inventario, ventas y producción.",
-        "email": "granjaelcairo@unal.edu.co",
+        "email": "graelcairo_ori@unal.edu.co",
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Arauca",
           "addressRegion": "Arauca",
           "addressCountry": "CO"
         },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 7.0847,
+          "longitude": -70.7591
+        },
         "areaServed": {
           "@type": "Place",
           "name": "Arauca, Colombia"
         },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer service",
+          "email": "graelcairo_ori@unal.edu.co",
+          "availableLanguage": ["es"]
+        },
+        "sameAs": ["https://orinoquia.unal.edu.co/", "https://unal.edu.co/"],
         "parentOrganization": {
           "@type": "CollegeOrUniversity",
           "name": "Universidad Nacional de Colombia - Sede Orinoquía",
@@ -181,6 +227,27 @@
         }
       }
     </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": "https://sivep.vercel.app/#webpage",
+        "url": "https://sivep.vercel.app/",
+        "name": "SIVEP | Granja El Cairo - UNAL Sede Orinoquía",
+        "description": "Compra productos frescos de la Granja El Cairo y conoce SIVEP, el sistema de inventario, ventas y producción de la Universidad Nacional de Colombia Sede Orinoquía.",
+        "inLanguage": "es-CO",
+        "isPartOf": {
+          "@id": "https://sivep.vercel.app/#website"
+        },
+        "about": {
+          "@id": "https://sivep.vercel.app/#granja"
+        },
+        "primaryImageOfPage": {
+          "@type": "ImageObject",
+          "url": "https://sivep.vercel.app/peces-cachama.jpg"
+        }
+      }
+    </script>
 
     <script>
       try {
@@ -203,17 +270,25 @@
       </p>
       <p>
         Productos disponibles: huevos frescos, gallinas ponedoras, peces
-        (cachama), miel y porcinos. Para comprar, visita la página de la UNAL y
-        registra tu comprobante en SIVEP.
+        (cachama), miel y porcinos. Puedes registrar tu compra en efectivo o
+        consultar los planes del sistema.
       </p>
-      <p>
-        <a href="https://sivep.vercel.app/">Inicio</a> ·
-        <a href="https://sivep.vercel.app/planes">Planes</a> ·
-        <a href="https://sivep.vercel.app/formulario-compra"
-          >Registrar compra</a
-        >
-      </p>
-      <p>Contacto: granjaelcairo@unal.edu.co</p>
+      <nav aria-label="Enlaces principales">
+        <p>
+          <a href="https://sivep.vercel.app/">Inicio</a> ·
+          <a href="https://sivep.vercel.app/planes">Planes</a> ·
+          <a href="https://sivep.vercel.app/formulario-compra"
+            >Registrar compra</a
+          >
+          ·
+          <a href="https://sivep.vercel.app/formulario-compra/efectivo"
+            >Compra en efectivo</a
+          >
+          ·
+          <a href="https://sivep.vercel.app/acerca-de">Acerca de</a>
+        </p>
+      </nav>
+      <p>Contacto: graelcairo_ori@unal.edu.co</p>
     </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>

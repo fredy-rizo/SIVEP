@@ -8,7 +8,7 @@ export function PrivacyPage() {
         <p>
           Responsable: <strong>Universidad Nacional de Colombia – Sede Orinoquía, Granja El Cairo</strong>,
           ciudad de Arauca, Colombia. Correo de contacto para temas de datos personales:{' '}
-          <strong>granjaelcairo@unal.edu.co</strong>. Esta política se rige por la{' '}
+          <strong>graelcairo_ori@unal.edu.co</strong>. Esta política se rige por la{' '}
           <strong>Ley 1581 de 2012</strong>, el <strong>Decreto 1377 de 2013</strong> y las instrucciones de la{' '}
           <strong>Superintendencia de Industria y Comercio (SIC)</strong>.
         </p>
@@ -55,7 +55,7 @@ export function PrivacyPage() {
           'Presentar quejas ante la Superintendencia de Industria y Comercio.'
         ]} />
         <p>
-          Para ejercerlos escriba a <strong>granjaelcairo@unal.edu.co</strong> indicando
+          Para ejercerlos escriba a <strong>graelcairo_ori@unal.edu.co</strong> indicando
           su nombre, documento y solicitud. Respondemos dentro de los términos de ley.
         </p>
       </LegalSection>

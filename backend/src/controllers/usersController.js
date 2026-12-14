@@ -126,6 +126,7 @@ export async function updateUser(request, reply) {
   }
 
   const { id } = request.params;
+  const { password, ...fieldsValue } = value;
 
   const [existing] = await pool.query(
     "SELECT id, role, organization_id, is_active FROM users WHERE id = ?",
@@ -180,12 +181,18 @@ export async function updateUser(request, reply) {
   const fields = [];
   const params = [];
 
-  Object.entries(value).forEach(([key, val]) => {
+  Object.entries(fieldsValue).forEach(([key, val]) => {
     if (val !== undefined) {
       fields.push(`${key} = ?`);
       params.push(val);
     }
   });
+
+  // La contraseña se guarda siempre con hash, igual que en la creación.
+  if (password) {
+    fields.push("password = ?");
+    params.push(await bcrypt.hash(password, 12));
+  }
 
   if (fields.length === 0) {
     return reply.code(400).send({ error: "No hay campos para actualizar" });

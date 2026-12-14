@@ -1,6 +1,14 @@
 {
   "name": "sivep-frontend",
   "version": "1.0.0",
+  "author": "Equipo SIVEP - Universidad Nacional de Colombia, Sede Orinoquía",
+  "contributors": [
+    "Gherald Duarte",
+    "Wilmer Guerrero",
+    "Fredy Guerrero",
+    "Gabriela Hernández",
+    "Stephany Obando"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",

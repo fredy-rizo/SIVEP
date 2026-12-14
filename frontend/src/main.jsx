@@ -1,3 +1,6 @@
+// SIVEP — Sistema de Inventario, Ventas y Producción
+// Granja El Cairo · Universidad Nacional de Colombia, Sede Orinoquía
+// Equipo: Gherald Duarte, Wilmer Guerrero, Fredy Guerrero, Gabriela Hernández y Stephany Obando.
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';

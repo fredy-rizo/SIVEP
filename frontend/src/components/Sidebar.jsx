@@ -115,6 +115,12 @@ export function Sidebar({ open = false, onClose }) {
           <LogOut className="w-5 h-5" strokeWidth={2.5} />
           Cerrar sesión
         </button>
+        <NavLink
+          to="/acerca-de"
+          className="block px-3 pt-4 text-[11px] leading-tight text-unal-secondary-light hover:text-unal-primary"
+        >
+          SIVEP v1.0 · UNAL Orinoquía · Acerca de
+        </NavLink>
       </div>
     </aside>
   );

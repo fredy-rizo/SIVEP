@@ -1,9 +1,15 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Truck, Shield, Headphones, Package } from "lucide-react";
 import { LogoShield } from "../components/LogoShield";
 import { BuyOnUnalButton } from "../components/BuyOnUnalButton";
+import api from "../utils/api";
 
-const products = [
+// Catálogo de respaldo: solo se usa si la API no responde. En condiciones
+// normales los productos, las presentaciones y los precios vienen de la base
+// de datos (`GET /api/public/products`), así que un cambio de precio o un
+// producto desactivado en el panel se refleja aquí de inmediato.
+const FALLBACK_PRODUCTS = [
   {
     name: "Huevos",
     unit: "cubeta",
@@ -54,6 +60,67 @@ const products = [
   },
 ];
 
+// Imágenes de referencia por producto, usadas solo cuando el producto aún no
+// tiene una foto propia cargada en el panel.
+const PRODUCT_IMAGES = [
+  {
+    match: ["huevo"],
+    src: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=400&h=300&fit=crop",
+  },
+  {
+    match: ["gallina", "pollo", "avícola", "avicola"],
+    src: "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=400&h=300&fit=crop",
+  },
+  {
+    match: ["pez", "pescado", "cachama", "piscícola", "piscicola"],
+    src: "/peces-cachama.jpg",
+  },
+  {
+    match: ["miel", "apícola", "apicola"],
+    src: "https://images.unsplash.com/photo-1587049352851-8d4e89133924?w=400&h=300&fit=crop",
+  },
+  {
+    match: ["porcino", "cerdo", "marrano", "lechón", "lechon"],
+    src: "https://upload.wikimedia.org/wikipedia/commons/1/1e/JEFO-Pigs.jpg",
+  },
+];
+
+function imageForProduct(product) {
+  if (product.image_url) return product.image_url;
+  const name = `${product.name || ""} ${product.category || ""}`.toLowerCase();
+  return (
+    PRODUCT_IMAGES.find(({ match }) =>
+      match.some((word) => name.includes(word)),
+    )?.src || null
+  );
+}
+
+// Adapta la respuesta de la API a la forma que usa la tarjeta del escaparate.
+function toDisplayProduct(product) {
+  const variants = Array.isArray(product.variants) ? product.variants : [];
+  const presentations =
+    variants.length > 0
+      ? variants.map((variant) => ({
+          label: variant.name || variant.unit_label || product.unit,
+          price: Number(variant.price) || 0,
+        }))
+      : [
+          {
+            label: product.unit,
+            price: Number(product.current_price) || 0,
+          },
+        ];
+
+  return {
+    id: product.id,
+    name: product.name,
+    unit: product.unit,
+    category: product.category,
+    image: imageForProduct(product),
+    presentations,
+  };
+}
+
 const steps = [
   {
     number: "01",
@@ -101,6 +168,27 @@ const benefits = [
 ];
 
 export function LandingPage() {
+  // El catálogo se carga desde la base de datos para que los precios y las
+  // presentaciones siempre coincidan con lo que administra la granja.
+  const [products, setProducts] = useState(FALLBACK_PRODUCTS);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/public/products")
+      .then(({ data }) => {
+        if (!active) return;
+        const catalog = Array.isArray(data.products) ? data.products : [];
+        setProducts(catalog.map(toDisplayProduct));
+      })
+      .catch(() => {
+        // Si la API no responde se conserva el catálogo de respaldo.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div className="min-h-screen bg-unal-background">
       <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-200">
@@ -210,58 +298,66 @@ export function LandingPage() {
                 Universidad Nacional de Colombia Sede Orinoquía.
               </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
-              {products.map((product) => (
-                <article
-                  key={product.name}
-                  className="card group overflow-hidden"
-                >
-                  <div className="relative h-48 overflow-hidden bg-unal-primary/5">
-                    <div
-                      className="absolute inset-0 flex items-center justify-center"
-                      aria-hidden="true"
-                    >
-                      <Package className="w-12 h-12 text-unal-primary/30" />
+            {products.length === 0 ? (
+              <p className="text-center text-unal-secondary-light">
+                No hay productos disponibles por el momento.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+                {products.map((product) => (
+                  <article
+                    key={product.id ?? product.name}
+                    className="card group overflow-hidden"
+                  >
+                    <div className="relative h-48 overflow-hidden bg-unal-primary/5">
+                      <div
+                        className="absolute inset-0 flex items-center justify-center"
+                        aria-hidden="true"
+                      >
+                        <Package className="w-12 h-12 text-unal-primary/30" />
+                      </div>
+                      {product.image && (
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          loading="lazy"
+                          className="relative w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
+                      )}
+                      <span className="absolute top-3 right-3 px-2 py-1 bg-white/90 backdrop-blur-sm text-xs font-medium text-unal-secondary rounded-full">
+                        {product.category}
+                      </span>
                     </div>
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      loading="lazy"
-                      className="relative w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                      }}
-                    />
-                    <span className="absolute top-3 right-3 px-2 py-1 bg-white/90 backdrop-blur-sm text-xs font-medium text-unal-secondary rounded-full">
-                      {product.category}
-                    </span>
-                  </div>
-                  <div className="p-5">
-                    <h3 className="text-lg font-semibold text-unal-secondary mb-1">
-                      {product.name}
-                    </h3>
-                    <p className="text-sm text-unal-secondary-light mb-3">
-                      Precio por {product.unit}
-                    </p>
-                    <ul className="space-y-1">
-                      {product.presentations.map((presentation) => (
-                        <li
-                          key={presentation.label}
-                          className="flex items-center justify-between gap-2 text-sm"
-                        >
-                          <span className="text-unal-secondary-light">
-                            {presentation.label}
-                          </span>
-                          <span className="font-bold text-unal-primary">
-                            ${presentation.price.toLocaleString("es-CO")}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </article>
-              ))}
-            </div>
+                    <div className="p-5">
+                      <h3 className="text-lg font-semibold text-unal-secondary mb-1">
+                        {product.name}
+                      </h3>
+                      <p className="text-sm text-unal-secondary-light mb-3">
+                        Precio por {product.unit}
+                      </p>
+                      <ul className="space-y-1">
+                        {product.presentations.map((presentation) => (
+                          <li
+                            key={presentation.label}
+                            className="flex items-center justify-between gap-2 text-sm"
+                          >
+                            <span className="text-unal-secondary-light">
+                              {presentation.label}
+                            </span>
+                            <span className="font-bold text-unal-primary">
+                              ${presentation.price.toLocaleString("es-CO")}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
@@ -402,6 +498,14 @@ export function LandingPage() {
                     Planes y precios
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    to="/acerca-de"
+                    className="hover:text-white transition-colors"
+                  >
+                    Acerca de SIVEP
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>
@@ -413,11 +517,7 @@ export function LandingPage() {
                   Responsable: Universidad Nacional de Colombia – Sede Orinoquía
                 </li>
                 <li>Granja El Cairo · Arauca, Colombia</li>
-                <li>Email: granjaelcairo@unal.edu.co</li>
-                <li>
-                  Dirección y teléfono: por confirmar con la administración de
-                  la granja
-                </li>
+                <li>Email: graelcairo_ori@unal.edu.co</li>
               </ul>
             </div>
             <div>
@@ -462,6 +562,12 @@ export function LandingPage() {
             <p>
               &copy; 2026 Universidad Nacional de Colombia - Sede Orinoquía.
               Todos los derechos reservados.
+            </p>
+            <p className="mt-1 text-xs text-white/60">
+              Desarrollado por el equipo SIVEP · UNAL Orinoquía ·{" "}
+              <Link to="/acerca-de" className="hover:text-white underline">
+                Acerca de
+              </Link>
             </p>
           </div>
         </div>

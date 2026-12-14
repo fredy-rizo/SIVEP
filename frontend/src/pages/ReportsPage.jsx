@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import {
   Calendar,
   Download,
+  FileSpreadsheet,
   FileText,
   TrendingUp,
   Users,
@@ -115,23 +116,36 @@ export function ReportsPage() {
     // Se re-ejecuta cuando cambia el plan para cargar/descargar la analítica.
   }, [filters, hasFeature]);
 
-  const handleExport = async (endpoint, filename) => {
+  const handleExport = async (endpoint, filename, format = "csv") => {
     try {
       const params = new URLSearchParams(filters);
+      if (format === "xlsx") params.set("format", "xlsx");
       const response = await api.get(`/reports/${endpoint}/export?${params}`, {
         responseType: "blob",
       });
-      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const type =
+        format === "xlsx"
+          ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          : "text/csv;charset=utf-8";
+      const blob = new Blob([response.data], { type });
+      const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
+      const stamp = new Date().toISOString().split("T")[0];
       link.setAttribute(
         "download",
-        `${filename}_${formatDate(new Date())}.csv`,
+        `${filename}_${stamp}.${format === "xlsx" ? "xlsx" : "csv"}`,
       );
       document.body.appendChild(link);
       link.click();
       link.remove();
-      toast.success("Exportado", "El archivo CSV se ha descargado");
+      window.URL.revokeObjectURL(url);
+      toast.success(
+        "Exportado",
+        format === "xlsx"
+          ? "El archivo de Excel con diseño se ha descargado"
+          : "El archivo CSV se ha descargado",
+      );
     } catch {
       toast.error("Error", "No se pudo exportar el reporte");
     }
@@ -409,8 +423,22 @@ export function ReportsPage() {
             columns={[
               { key: "name", label: "Producto" },
               { key: "unit", label: "Unidad" },
-              { key: "current_stock", label: "Stock actual", render: (v) => Number(v).toLocaleString('es-CO', { maximumFractionDigits: 3 }) },
-              { key: "min_stock", label: "Stock mínimo", render: (v) => Number(v).toLocaleString('es-CO', { maximumFractionDigits: 3 }) },
+              {
+                key: "current_stock",
+                label: "Stock actual",
+                render: (v) =>
+                  Number(v).toLocaleString("es-CO", {
+                    maximumFractionDigits: 3,
+                  }),
+              },
+              {
+                key: "min_stock",
+                label: "Stock mínimo",
+                render: (v) =>
+                  Number(v).toLocaleString("es-CO", {
+                    maximumFractionDigits: 3,
+                  }),
+              },
               { key: "stock_value_formatted", label: "Valor en stock" },
             ]}
             data={lowStockProducts}
@@ -932,28 +960,62 @@ export function ReportsPage() {
         </>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:justify-end gap-2 pt-4 border-t border-gray-200">
-        <button
-          onClick={() => handleExport("sales", "reporte_ventas")}
-          className="btn-secondary flex items-center gap-2"
-          disabled={loading}
-        >
-          <Download className="w-4 h-4" /> Exportar ventas CSV
-        </button>
-        <button
-          onClick={() => handleExport("inventory", "reporte_inventario")}
-          className="btn-secondary flex items-center gap-2"
-          disabled={loading}
-        >
-          <Download className="w-4 h-4" /> Exportar inventario CSV
-        </button>
-        <button
-          onClick={() => handleExport("customers", "reporte_clientes")}
-          className="btn-secondary flex items-center gap-2"
-          disabled={loading}
-        >
-          <Download className="w-4 h-4" /> Exportar clientes CSV
-        </button>
+      <div className="pt-4 border-t border-gray-200">
+        <div className="flex items-center gap-2 mb-3">
+          <FileSpreadsheet className="w-4 h-4 text-unal-primary" />
+          <p className="text-sm font-semibold text-gray-700">
+            Exportar reportes
+          </p>
+          <span className="text-xs text-gray-500">
+            Excel incluye logo UNAL, encabezados, filtros y totales.
+          </span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {[
+            { endpoint: "sales", file: "reporte_ventas", label: "Ventas" },
+            {
+              endpoint: "inventory",
+              file: "reporte_inventario",
+              label: "Inventario",
+            },
+            {
+              endpoint: "customers",
+              file: "reporte_clientes",
+              label: "Clientes",
+            },
+          ].map((report) => (
+            <div
+              key={report.endpoint}
+              className="flex items-center justify-between gap-2 rounded-xl border border-gray-200 bg-white p-2.5"
+            >
+              <span className="text-sm font-medium text-gray-700 pl-1">
+                {report.label}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() =>
+                    handleExport(report.endpoint, report.file, "xlsx")
+                  }
+                  className="btn-primary flex items-center gap-1.5 px-3 py-1.5 text-xs"
+                  disabled={loading}
+                  title="Descargar Excel con diseño institucional"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" /> Excel
+                </button>
+                <button
+                  onClick={() =>
+                    handleExport(report.endpoint, report.file, "csv")
+                  }
+                  className="btn-secondary flex items-center gap-1.5 px-3 py-1.5 text-xs"
+                  disabled={loading}
+                  title="Descargar CSV plano (compatible con cualquier programa)"
+                >
+                  <Download className="w-3.5 h-3.5" /> CSV
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

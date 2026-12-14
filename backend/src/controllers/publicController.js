@@ -18,6 +18,7 @@ import {
   roundStock,
 } from "../services/productVariants.js";
 import { publishCatalogUpdate } from "../services/catalogEvents.js";
+import { notifyOnlinePurchase } from "../services/notifications.js";
 // El formulario público no tiene sesión: los datos se asocian a la
 // organización por defecto (la granja que publica el enlace).
 import { resolveDefaultOrganizationId } from "../middleware/plan.js";
@@ -445,6 +446,22 @@ export async function createPublicLead(request, reply) {
 
     // Caché + WebSocket: fuera de la transacción y solo con datos confirmados.
     await publishCatalogUpdate(organizationId, appliedChanges, { connection });
+
+    // Avisos al comprador y al personal. Se encolan después del commit: si el
+    // correo falla, la compra ya quedó registrada y no se ve afectada.
+    await notifyOnlinePurchase(pool, organizationId, {
+      saleId,
+      invoiceNumber,
+      pickupCode,
+      total,
+      customer: {
+        full_name: receipt.full_name,
+        document_type: receipt.document_type,
+        document_number: receipt.document_number,
+        email: receipt.email,
+      },
+      items: saleItems,
+    });
 
     return reply.code(201).send({
       message: "Compra registrada correctamente",

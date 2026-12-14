@@ -13,6 +13,8 @@ import {
 import { ensureOrganizationColumns } from "./multitenantSchema.js";
 // Presentaciones (cubeta, tarro, kilo...) y stock decimal.
 import { ensureProductVariants } from "./productVariantsSchema.js";
+// Bandeja de salida de notificaciones y avisos internos.
+import { notificationsMigrations } from "./notificationsSchema.js";
 
 dotenv.config();
 
@@ -140,6 +142,9 @@ const migrations = [
 
   // --- Monetización: organizaciones, planes, features, suscripciones, etc. ---
   ...billingMigrations,
+
+  // --- Notificaciones: bandeja de salida + campana del panel ---
+  ...notificationsMigrations,
 ];
 
 async function runMigrations() {

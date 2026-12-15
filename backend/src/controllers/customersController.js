@@ -169,7 +169,7 @@ export async function reviewPaymentProof(request, reply) {
 
 export async function getPendingProofCount(request, reply) {
   const [result] = await pool.query(
-    'SELECT COUNT(*) as count FROM customers WHERE has_payment_proof = TRUE AND origin = "formulario_publico" AND organization_id = ?',
+    "SELECT COUNT(*) as count FROM customers WHERE has_payment_proof = TRUE AND origin = 'formulario_publico' AND organization_id = ?",
     [request.organizationId]
   );
   return reply.send({ count: result[0].count });
